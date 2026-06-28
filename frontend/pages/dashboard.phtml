@@ -1,0 +1,107 @@
+<?php
+require_once dirname(dirname(dirname(__FILE__))) . '/backend/bootstrap.php';
+?>
+<?php
+require_once ROOT_PATH . '/frontend/partials/navbar.phtml';
+?>
+
+<main class="container mx-auto px-4 mt-8">
+    <div class="mb-8">
+        <h1 class="text-3xl font-bold text-white">Dashboard</h1>
+    </div>
+    
+    <!-- Stats Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+        <div class="bg-primary/20 border border-primary/50 text-white rounded-xl shadow-lg transition-transform hover:-translate-y-1">
+            <div class="p-6">
+                <h5 class="text-lg font-semibold text-primary mb-2">My Builds</h5>
+                <p class="text-4xl font-bold" id="buildCount">0</p>
+            </div>
+        </div>
+        <div class="bg-accent/20 border border-accent/50 text-white rounded-xl shadow-lg transition-transform hover:-translate-y-1">
+            <div class="p-6">
+                <h5 class="text-lg font-semibold text-accent mb-2">My Favorites</h5>
+                <p class="text-4xl font-bold" id="favoriteCount">0</p>
+            </div>
+        </div>
+        <div class="bg-blue-500/20 border border-blue-500/50 text-white rounded-xl shadow-lg transition-transform hover:-translate-y-1">
+            <div class="p-6">
+                <h5 class="text-lg font-semibold text-blue-400 mb-2">My Teams</h5>
+                <p class="text-4xl font-bold" id="teamCount">0</p>
+            </div>
+        </div>
+        <div class="bg-yellow-500/20 border border-yellow-500/50 text-white rounded-xl shadow-lg transition-transform hover:-translate-y-1">
+            <div class="p-6">
+                <h5 class="text-lg font-semibold text-yellow-400 mb-2">Invitations</h5>
+                <p class="text-4xl font-bold" id="invitationCount">0</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 space-y-6">
+            <!-- Recent Builds -->
+            <div class="bg-[rgba(15,23,42,0.6)] backdrop-blur-md border border-[rgba(255,255,255,0.08)] rounded-xl overflow-hidden shadow-xl">
+                <div class="px-6 py-4 border-b border-[rgba(255,255,255,0.08)] flex justify-between items-center">
+                    <h5 class="text-lg font-bold text-white m-0">Recent Builds</h5>
+                    <a href="/frontend/pages/builds.phtml" class="text-sm font-medium text-accent hover:text-red-400 transition-colors border border-accent/50 hover:bg-accent/10 px-3 py-1.5 rounded-lg">View all</a>
+                </div>
+                <div class="p-0">
+                    <div id="recentBuilds" class="flex flex-col"></div>
+                    <div id="noBuilds" class="m-6 p-4 bg-blue-900/30 border border-blue-500/30 text-blue-300 rounded-lg flex items-center gap-3">
+                        <i class="fas fa-info-circle text-lg"></i>
+                        <span>You haven't created any build yet. <a href="/frontend/pages/builds.phtml" class="text-white font-semibold underline hover:text-accent ml-1">Create a build</a></span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Recent Favorites -->
+            <div class="bg-[rgba(15,23,42,0.6)] backdrop-blur-md border border-[rgba(255,255,255,0.08)] rounded-xl overflow-hidden shadow-xl">
+                <div class="px-6 py-4 border-b border-[rgba(255,255,255,0.08)] flex justify-between items-center">
+                    <h5 class="text-lg font-bold text-white m-0">Recent Favorites</h5>
+                    <a href="/frontend/pages/builds.phtml?filter=favorites" class="text-sm font-medium text-accent hover:text-red-400 transition-colors border border-accent/50 hover:bg-accent/10 px-3 py-1.5 rounded-lg">View all</a>
+                </div>
+                <div class="p-0">
+                    <div id="recentFavorites" class="flex flex-col"></div>
+                    <div id="noFavorites" class="m-6 p-4 bg-blue-900/30 border border-blue-500/30 text-blue-300 rounded-lg flex items-center gap-3">
+                        <i class="fas fa-info-circle text-lg"></i>
+                        <span>You don't have any favorites yet.</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="space-y-6">
+            <!-- Teams -->
+            <div class="bg-[rgba(15,23,42,0.6)] backdrop-blur-md border border-[rgba(255,255,255,0.08)] rounded-xl overflow-hidden shadow-xl">
+                <div class="px-6 py-4 border-b border-[rgba(255,255,255,0.08)] flex justify-between items-center">
+                    <h5 class="text-lg font-bold text-white m-0">My Teams</h5>
+                    <a href="/frontend/pages/team-list.phtml" class="text-sm font-medium text-accent hover:text-red-400 transition-colors border border-accent/50 hover:bg-accent/10 px-3 py-1.5 rounded-lg">View all</a>
+                </div>
+                <div class="p-0">
+                    <div id="myTeams" class="flex flex-col"></div>
+                    <div id="noTeams" class="m-6 p-4 bg-blue-900/30 border border-blue-500/30 text-blue-300 rounded-lg flex items-center gap-3">
+                        <i class="fas fa-info-circle text-lg"></i>
+                        <span>You are not in a team. <a href="/frontend/pages/team-list.phtml" class="text-white font-semibold underline hover:text-accent ml-1">Join a team</a></span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Pending Invitations -->
+            <div class="bg-[rgba(15,23,42,0.6)] backdrop-blur-md border border-[rgba(255,255,255,0.08)] rounded-xl overflow-hidden shadow-xl">
+                <div class="px-6 py-4 border-b border-[rgba(255,255,255,0.08)]">
+                    <h5 class="text-lg font-bold text-white m-0">Pending Invitations</h5>
+                </div>
+                <div class="p-0">
+                    <div id="pendingInvites" class="flex flex-col"></div>
+                    <div id="noInvites" class="m-6 p-4 bg-[rgba(255,255,255,0.05)] border border-[rgba(255,255,255,0.1)] text-gray-400 rounded-lg flex items-center gap-3">
+                        <i class="fas fa-info-circle text-lg"></i>
+                        <span>No pending invitations.</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script src="/frontend/js/dashboard.js"></script>

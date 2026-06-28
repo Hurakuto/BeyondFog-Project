@@ -1,0 +1,71 @@
+<?php
+// Admin navbar partial – visible only for users with admin role
+$basePath = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'])), '/');
+require_once __DIR__ . '/tailwind.phtml';
+?>
+<nav class="w-full bg-secondary-dark border-b border-gray-800 sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between h-16">
+            <div class="flex items-center">
+                <a href="<?= $basePath ?>/" class="flex-shrink-0 font-bold text-lg sm:text-xl tracking-wider text-white">Beyond Fog (Admin)</a>
+            </div>
+            <!-- Desktop Menu -->
+            <div class="hidden lg:block">
+                <div class="ml-4 flex items-baseline space-x-2">
+                    <a href="<?= $basePath ?>/" class="text-gray-300 hover:text-white px-3 py-2 rounded-md text-sm font-medium transition-colors">Home</a>
+                    <a href="<?= $basePath ?>/my-builds" class="text-gray-300 hover:text-white px-3 py-2 rounded-md text-sm font-medium transition-colors">My Builds</a>
+                    <a href="<?= $basePath ?>/teams" class="text-gray-300 hover:text-white px-3 py-2 rounded-md text-sm font-medium transition-colors">Teams</a>
+                    <a href="<?= $basePath ?>/builds" class="text-gray-300 hover:text-white px-3 py-2 rounded-md text-sm font-medium transition-colors">Builds</a>
+                    <a href="<?= $basePath ?>/create-build" class="bg-primary hover:bg-primary-hover text-white px-3 py-2 rounded-md text-sm font-medium transition-colors">+ Create Build</a>
+                    
+                    <a href="<?= $basePath ?>/notifications" class="relative text-gray-300 hover:text-white px-3 py-2 rounded-md text-sm font-medium transition-colors">
+                        Notifications
+                        <span id="notificationBadge" class="absolute top-0 right-0 inline-flex items-center justify-center px-1.5 py-0.5 text-xs font-bold leading-none text-white transform translate-x-1/4 -translate-y-1/4 bg-red-600 rounded-full hidden">0</span>
+                    </a>
+                    
+                    <a href="<?= $basePath ?>/admin" class="text-accent hover:text-white px-3 py-2 rounded-md text-sm font-medium transition-colors">Admin Dashboard</a>
+                    <a href="<?= $basePath ?>/login" id="logBtn" class="text-gray-300 hover:text-white px-3 py-2 rounded-md text-sm font-medium transition-colors">Logout</a>
+                </div>
+            </div>
+            <!-- Mobile menu button -->
+            <div class="-mr-2 flex lg:hidden">
+                <button type="button" id="navHamburger" class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-white hover:bg-gray-700 focus:outline-none" aria-controls="mobile-menu" aria-expanded="false">
+                    <span class="sr-only">Open main menu</span>
+                    <svg class="block h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                    </svg>
+                    <svg class="hidden h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile Menu -->
+    <div class="lg:hidden hidden absolute w-full bg-secondary-dark border-b border-gray-800" id="navMenu">
+        <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+            <a href="<?= $basePath ?>/" class="text-gray-300 hover:text-white block px-3 py-2 rounded-md text-base font-medium">Home</a>
+            <a href="<?= $basePath ?>/my-builds" class="text-gray-300 hover:text-white block px-3 py-2 rounded-md text-base font-medium">My Builds</a>
+            <a href="<?= $basePath ?>/teams" class="text-gray-300 hover:text-white block px-3 py-2 rounded-md text-base font-medium">Teams</a>
+            <a href="<?= $basePath ?>/builds" class="text-gray-300 hover:text-white block px-3 py-2 rounded-md text-base font-medium">Builds</a>
+            <a href="<?= $basePath ?>/create-build" class="text-primary hover:text-primary-hover block px-3 py-2 rounded-md text-base font-medium">+ Create Build</a>
+            
+            <a href="<?= $basePath ?>/notifications" class="text-gray-300 hover:text-white block px-3 py-2 rounded-md text-base font-medium">
+                Notifications 
+                <span id="notificationBadgeMobile" class="ml-2 inline-flex items-center justify-center px-2 py-1 text-xs font-bold leading-none text-white bg-red-600 rounded-full hidden">0</span>
+            </a>
+            
+            <a href="<?= $basePath ?>/admin" class="text-accent hover:text-white block px-3 py-2 rounded-md text-base font-medium">Admin Dashboard</a>
+            <a href="<?= $basePath ?>/login" id="logBtnMobile" class="text-gray-300 hover:text-white block px-3 py-2 rounded-md text-base font-medium">Logout</a>
+        </div>
+    </div>
+</nav>
+
+<script>
+    if (typeof window.basePath === 'undefined') {
+        window.basePath = '<?= $basePath ?>';
+    }
+</script>
+<script src="<?= $basePath ?>/frontend/js/navbar.js"></script>
+<script src="<?= $basePath ?>/frontend/js/notifications.js"></script>

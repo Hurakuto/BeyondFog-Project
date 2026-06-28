@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en" class="bg-[#0a0f1c] text-white">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My builds | Beyond Fog</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <?php require_once dirname(__FILE__) . '/../partials/tailwind.phtml'; ?>
+</head>
+
+<body class="min-h-screen bg-[#0a0f1c] text-white relative">
+    <!-- Background Effect -->
+    <div class="fixed inset-0 z-0 overflow-hidden pointer-events-none">
+        <div class="absolute top-[-20%] left-[-10%] w-[50%] h-[50%] rounded-full bg-red-900/20 blur-[120px]"></div>
+        <div class="absolute bottom-[-20%] right-[-10%] w-[50%] h-[50%] rounded-full bg-indigo-900/20 blur-[120px]"></div>
+    </div>
+
+    <div class="relative z-10">
+        <?php 
+            $page = $page ?? 1;
+            $hasMore = $hasMore ?? false;
+            $builds = $builds ?? [];
+            $search = $search ?? '';
+            $typeFilter = $type ?? '';
+        ?>
+        <?php include __DIR__ . '/../partials/navbar.phtml'; ?>
+        
+        <main class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-10">
+            <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-8 gap-4">
+                <h1 class="text-3xl font-extrabold tracking-tight">My builds</h1>
+                <a href="<?= $basePath ?>/create-build" class="inline-flex items-center justify-center bg-green-600 hover:bg-green-700 text-white px-5 py-2.5 rounded-lg font-semibold transition-colors duration-200 shadow-lg shadow-green-900/20">
+                    + Create a build
+                </a>
+            </div>
+
+            <!-- Filter Bar -->
+            <form method="GET" action="<?= $basePath ?>/my-builds" class="transform-gpu bg-slate-800/70 backdrop-blur-md border border-indigo-500/15 rounded-2xl p-4 sm:px-5 mb-8 flex flex-col gap-4" id="filterForm">
+                <div class="flex gap-2 sm:gap-3 items-center">
+                    <div class="flex-1 flex items-center gap-2 bg-slate-900/80 border border-indigo-500/20 rounded-lg px-3 focus-within:border-indigo-500 transition-colors">
+                        <i class="fas fa-search text-slate-500 text-sm shrink-0"></i>
+                        <input type="text" id="searchInput" name="search" class="flex-1 py-2 border-none bg-transparent text-slate-50 text-sm outline-none min-w-0 placeholder-slate-500" placeholder="Search a build…" value="<?= htmlspecialchars($search) ?>">
+                    </div>
+                    <button type="submit" class="px-3 sm:px-5 py-2.5 rounded-lg border-none bg-gradient-to-br from-indigo-500 to-purple-500 text-white font-semibold text-sm cursor-pointer hover:-translate-y-[1px] hover:shadow-[0_4px_12px_rgba(99,102,241,0.4)] transition-all flex items-center gap-2 whitespace-nowrap shrink-0">
+                        <i class="fas fa-filter"></i>
+                        <span class="hidden sm:inline">Filter</span>
+                    </button>
+                </div>
+                <div class="flex flex-wrap gap-2.5 items-center">
+                    <span class="text-slate-500 text-xs font-semibold uppercase tracking-widest whitespace-nowrap pr-1">Role</span>
+                    <button type="button" class="chip-btn px-3 py-1.5 rounded-full border border-indigo-500/20 bg-slate-900/70 text-slate-500 text-xs font-semibold cursor-pointer transition-all inline-flex items-center gap-1.5 whitespace-nowrap hover:border-indigo-500 hover:text-indigo-400 hover:bg-indigo-500/10 <?= $typeFilter === '' ? '!border-indigo-500 !text-indigo-400 !bg-indigo-500/15' : '' ?>" onclick="setType('')">All</button>
+                    <button type="button" class="chip-btn px-3 py-1.5 rounded-full border border-indigo-500/20 bg-slate-900/70 text-slate-500 text-xs font-semibold cursor-pointer transition-all inline-flex items-center gap-1.5 whitespace-nowrap hover:border-indigo-500 hover:text-indigo-400 hover:bg-indigo-500/10 <?= $typeFilter === 'survivor' ? '!border-emerald-500 !text-emerald-500 !bg-emerald-500/10' : '' ?>" onclick="setType('survivor')"><i class="fas fa-running"></i> Survivor</button>
+                    <button type="button" class="chip-btn px-3 py-1.5 rounded-full border border-indigo-500/20 bg-slate-900/70 text-slate-500 text-xs font-semibold cursor-pointer transition-all inline-flex items-center gap-1.5 whitespace-nowrap hover:border-indigo-500 hover:text-indigo-400 hover:bg-indigo-500/10 <?= $typeFilter === 'killer' ? '!border-red-500 !text-red-500 !bg-red-500/10' : '' ?>" onclick="setType('killer')"><i class="fas fa-skull"></i> Killer</button>
+                    <input type="hidden" name="type" id="typeInput" value="<?= htmlspecialchars($typeFilter) ?>">
+                </div>
+            </form>
+
+            <!-- Stats Row -->
+            <?php
+            $totalBuilds = $totalBuilds ?? count($builds);
+            ?>
+            <div class="text-slate-500 text-sm mb-5 flex items-center gap-4 flex-wrap">
+                <span><strong class="text-slate-400"><?= $totalBuilds ?></strong> build<?= $totalBuilds > 1 ? 's' : '' ?> found</span>
+                <?php if ($search): ?>
+                    <span>· Search: <strong class="text-slate-400">"<?= htmlspecialchars($search) ?>"</strong></span>
+                <?php endif; ?>
+                <?php if ($typeFilter): ?>
+                    <span>· Role: <strong class="text-slate-400"><?= ucfirst($typeFilter) ?></strong></span>
+                <?php endif; ?>
+            </div>
+
+            <!-- Builds Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mb-8">
+                <?php if (empty($builds)): ?>
+                    <div class="col-span-full flex flex-col items-center justify-center py-20 text-center text-slate-500">
+                        <i class="fas fa-search text-5xl mb-4 opacity-50"></i>
+                        <p class="text-base mb-2">You don't have any builds yet.</p>
+                        <a href="<?= $basePath ?>/create-build" class="text-indigo-500 text-sm hover:underline">Create your first build</a>
+                    </div>
+                <?php else: ?>
+                    <?php foreach ($builds as $buildData): ?>
+                        <?php
+                        if (is_array($buildData)) {
+                            $id          = $buildData['id'] ?? 0;
+                            $title       = $buildData['title'] ?? 'Untitled';
+                            $description = $buildData['description'] ?? '';
+                            $buildType   = $buildData['build_type'] ?? 'survivor';
+                            $createdAt   = $buildData['created_at'] ?? '';
+                            $perks       = $buildData['perks'] ?? [];
+                            $item        = $buildData['item'] ?? null;
+                            $addons      = $buildData['addons'] ?? [];
+                            $character   = $buildData['character'] ?? null;
+                        } else {
+                            $id          = $buildData->getId();
+                            $title       = $buildData->getTitle();
+                            $description = $buildData->getDescription();
+                            $buildType   = $buildData->getBuild_type();
+                            $createdAt   = $buildData->getCreated_at()->format('Y-m-d H:i:s');
+                            $perks       = [];
+                            $item        = null;
+                            $addons      = [];
+                            $character   = null;
+                        }
+                        $typeClass = $buildType === 'killer' ? 'killer' : 'survivor';
+                        $typeLabel = $buildType === 'killer' ? 'Killer' : 'Survivor';
+                        $dateLabel = $createdAt ? date('d M Y', strtotime($createdAt)) : '';
+                        ?>
+                        <article class="bg-slate-900/75 border border-indigo-500/10 rounded-2xl flex flex-col transition-all duration-250 relative overflow-hidden group hover:-translate-y-1.5 hover:shadow-[0_20px_40px_rgba(0,0,0,0.45)] hover:border-indigo-500/30">
+                            <div class="absolute top-0 left-0 right-0 h-[3px] <?= $typeClass === 'survivor' ? 'bg-gradient-to-r from-emerald-500 to-emerald-400' : 'bg-gradient-to-r from-red-500 to-red-400' ?>"></div>
+
+                            <?php
+                            $hasEquipment = $item || !empty($addons);
+                            $hasCharacter = $character && !empty($character['icon']);
+                            ?>
+                            <div class="p-4 sm:p-5 flex flex-col gap-3.5 flex-1 relative justify-center">
+                                <?php if ($character && !empty($character['icon'])): ?>
+                                    <img src="<?= $basePath . htmlspecialchars($character['icon']) ?>" alt="" class="absolute bottom-0 right-0 w-[130px] h-[130px] object-contain opacity-35 pointer-events-none z-0">
+                                <?php endif; ?>
+
+                                <div class="flex justify-between items-start gap-2 relative z-10">
+                                    <h2 class="text-[1.05rem] font-bold text-slate-100 leading-tight flex-1 m-0"><?= htmlspecialchars($title) ?></h2>
+                                    <span class="px-2.5 py-1 rounded-full text-[0.7rem] font-bold tracking-wider whitespace-nowrap shrink-0 border <?= $typeClass === 'survivor' ? 'bg-emerald-500/15 text-emerald-500 border-emerald-500/30' : 'bg-red-500/15 text-red-500 border-red-500/30' ?>"><?= $typeLabel ?></span>
+                                </div>
+
+                                <?php if ($character): ?>
+                                    <div class="flex items-center gap-2.5 text-[0.82rem] text-slate-400 relative z-10">
+                                        <?php if (!empty($character['icon'])): ?>
+                                            <img src="<?= $basePath . htmlspecialchars($character['icon']) ?>" alt="<?= htmlspecialchars($character['name']) ?>" class="w-7 h-7 rounded-md object-cover border border-indigo-500/25">
+                                        <?php endif; ?>
+                                        <span><?= htmlspecialchars($character['name']) ?></span>
+                                    </div>
+                                <?php endif; ?>
+
+                                <?php if ($description): ?>
+                                    <p class="text-slate-500 text-[0.82rem] leading-relaxed line-clamp-2 relative z-10 m-0"><?= htmlspecialchars($description) ?></p>
+                                <?php endif; ?>
+
+                                <?php
+                                $bigDiamond = !$hasEquipment && !$hasCharacter;
+                                $dSize = $bigDiamond ? 120 : 90;
+                                $tSize = $bigDiamond ? 46 : 36;
+                                $tOff  = intval($tSize / 2);
+                                ?>
+                                <div class="flex gap-6 items-center relative z-10 mt-2 <?= !$hasCharacter ? 'justify-center' : '' ?>">
+                                    <div class="relative shrink-0" style="width: <?= $dSize ?>px; height: <?= $dSize ?>px;">
+                                        <?php 
+                                        $positions = [
+                                            ["top: 0", "left: 50%", "margin-left: -{$tOff}px"],
+                                            ["top: 50%", "left: 0", "margin-top: -{$tOff}px"],
+                                            ["top: 50%", "right: 0", "margin-top: -{$tOff}px"],
+                                            ["bottom: 0", "left: 50%", "margin-left: -{$tOff}px"],
+                                        ];
+                                        ?>
+                                        <?php foreach (array_slice($perks, 0, 4) as $index => $perk): ?>
+                                            <div class="absolute bg-slate-800/90 border border-indigo-500/25 rounded-md rotate-45 overflow-hidden flex items-center justify-center transition-all duration-200 hover:scale-115 hover:shadow-[0_4px_12px_rgba(99,102,241,0.4)] hover:z-10 z-0" style="width: <?= $tSize ?>px; height: <?= $tSize ?>px; <?= implode(';', $positions[$index]) ?>" title="<?= htmlspecialchars($perk['name'] ?? '') ?>">
+                                                <?php if (!empty($perk['icon'])): ?>
+                                                    <img src="<?= $basePath . htmlspecialchars($perk['icon']) ?>" alt="<?= htmlspecialchars($perk['name'] ?? '') ?>" class="-rotate-45 scale-[1.35] w-[130%] h-[130%] object-contain">
+                                                <?php else: ?>
+                                                    <div class="-rotate-45 text-[0.55rem] font-bold text-slate-400 text-center"><?= htmlspecialchars(substr($perk['name'] ?? '?', 0, 2)) ?></div>
+                                                <?php endif; ?>
+                                            </div>
+                                        <?php endforeach; ?>
+                                        <?php for ($e = count(array_slice($perks, 0, 4)); $e < 4; $e++): ?>
+                                            <div class="absolute bg-slate-800/90 border border-indigo-500/25 rounded-md rotate-45 overflow-hidden flex items-center justify-center border-dashed opacity-25" style="width: <?= $tSize ?>px; height: <?= $tSize ?>px; <?= implode(';', $positions[$e]) ?>"></div>
+                                        <?php endfor; ?>
+                                    </div>
+
+                                    <?php if ($hasEquipment): ?>
+                                        <div class="flex flex-col gap-2 items-center ml-2">
+                                            <?php if ($item): ?>
+                                                <div class="w-[36px] h-[36px] rounded-md border border-amber-500/25 bg-slate-800/90 overflow-hidden flex items-center justify-center transition-transform hover:scale-110" title="<?= htmlspecialchars($item['name'] ?? '') ?>">
+                                                    <?php if (!empty($item['icon'])): ?>
+                                                        <img src="<?= $basePath . htmlspecialchars($item['icon']) ?>" alt="<?= htmlspecialchars($item['name'] ?? '') ?>" class="w-full h-full object-cover">
+                                                    <?php else: ?>
+                                                        <i class="fas fa-box text-amber-500 text-xs"></i>
+                                                    <?php endif; ?>
+                                                </div>
+                                            <?php endif; ?>
+                                            <?php if (!empty($addons)): ?>
+                                                <div class="flex gap-2 justify-center">
+                                                    <?php foreach (array_slice($addons, 0, 2) as $addon): ?>
+                                                        <div class="w-[36px] h-[36px] rounded-md border border-amber-500/25 bg-slate-800/90 overflow-hidden flex items-center justify-center transition-transform hover:scale-110" title="<?= htmlspecialchars($addon['name'] ?? '') ?>">
+                                                            <?php if (!empty($addon['icon'])): ?>
+                                                                <img src="<?= $basePath . htmlspecialchars($addon['icon']) ?>" alt="<?= htmlspecialchars($addon['name'] ?? '') ?>" class="w-full h-full object-cover">
+                                                            <?php else: ?>
+                                                                <i class="fas fa-cog text-slate-400 text-xs"></i>
+                                                            <?php endif; ?>
+                                                        </div>
+                                                    <?php endforeach; ?>
+                                                </div>
+                                            <?php endif; ?>
+                                        </div>
+                                    <?php endif; ?>
+                                </div>
+                            </div>
+
+                            <!-- Footer -->
+                            <div class="flex justify-between items-center py-3 px-5 border-t border-indigo-500/10 bg-slate-900/40 relative z-10">
+                                <div class="flex gap-3.5 text-slate-500 text-xs">
+                                    <?php if ($dateLabel): ?>
+                                        <span class="flex items-center gap-1.5"><i class="fas fa-calendar-alt"></i> <?= $dateLabel ?></span>
+                                    <?php endif; ?>
+                                </div>
+                                <div class="flex gap-2">
+                                    <a href="<?= $basePath ?>/build/<?= (int)$id ?>" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-500/15 text-indigo-400 text-xs font-semibold no-underline border border-indigo-500/20 transition-colors hover:bg-indigo-500/25 hover:text-indigo-300" title="View"><i class="fas fa-eye"></i><span class="hidden sm:inline ml-1">View</span></a>
+                                    <a href="<?= $basePath ?>/edit-build/<?= (int)$id ?>" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-500/15 text-blue-400 text-xs font-semibold no-underline border border-blue-500/20 transition-colors hover:bg-blue-500/25 hover:text-blue-300" title="Edit"><i class="fas fa-pen"></i><span class="hidden sm:inline ml-1">Edit</span></a>
+                                    <button onclick="deleteBuild(<?= (int)$id ?>)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-500/15 text-red-400 text-xs font-semibold border border-red-500/20 transition-colors hover:bg-red-500/25 hover:text-red-300 cursor-pointer" title="Delete"><i class="fas fa-trash"></i><span class="hidden sm:inline ml-1">Delete</span></button>
+                                </div>
+                            </div>
+                        </article>
+                    <?php endforeach; ?>
+                <?php endif; ?>
+            </div>
+
+            <!-- Pagination -->
+            <?php if (!empty($builds)): ?>
+                <nav class="flex justify-center items-center gap-4 py-4 pb-12" aria-label="Pagination">
+                    <?php if ($page > 1): ?>
+                        <a href="?page=<?= $page - 1 ?>&search=<?= urlencode($search) ?>&type=<?= urlencode($typeFilter) ?>" class="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl border border-indigo-500/25 bg-slate-800/70 text-indigo-400 text-sm font-semibold no-underline transition-colors hover:bg-indigo-500/15 hover:border-indigo-500 hover:text-indigo-300">
+                            <i class="fas fa-chevron-left"></i> Previous
+                        </a>
+                    <?php endif; ?>
+                    <span class="text-slate-400 text-sm">Page <?= $page ?></span>
+                    <?php if ($hasMore): ?>
+                        <a href="?page=<?= $page + 1 ?>&search=<?= urlencode($search) ?>&type=<?= urlencode($typeFilter) ?>" class="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl border border-indigo-500/25 bg-slate-800/70 text-indigo-400 text-sm font-semibold no-underline transition-colors hover:bg-indigo-500/15 hover:border-indigo-500 hover:text-indigo-300">
+                            Next <i class="fas fa-chevron-right"></i>
+                        </a>
+                    <?php endif; ?>
+                </nav>
+            <?php endif; ?>
+        </main>
+    </div>
+
+    <script src="<?= $basePath ?>/frontend/js/my-builds.js"></script>
+    <script>
+        const roleChips = () => document.querySelectorAll('.chip-btn[onclick^="setType"]');
+        const baseChipClasses = "chip-btn px-3 py-1.5 rounded-full border border-indigo-500/20 bg-slate-900/70 text-slate-500 text-xs font-semibold cursor-pointer transition-all inline-flex items-center gap-1.5 whitespace-nowrap hover:border-indigo-500 hover:text-indigo-400 hover:bg-indigo-500/10".split(" ");
+
+        function resetChips(chipsList) {
+            chipsList.forEach(b => {
+                b.className = '';
+                b.classList.add(...baseChipClasses);
+            });
+        }
+
+        function setType(val) {
+            document.getElementById('typeInput').value = val;
+            resetChips(roleChips());
+            
+            if (val === '') {
+                roleChips()[0].classList.add('!border-indigo-500', '!text-indigo-400', '!bg-indigo-500/15');
+            }
+            if (val === 'survivor') {
+                roleChips()[1].classList.add('!border-emerald-500', '!text-emerald-500', '!bg-emerald-500/10');
+            }
+            if (val === 'killer') {
+                roleChips()[2].classList.add('!border-red-500', '!text-red-500', '!bg-red-500/10');
+            }
+        }
+    </script>
+</body>
+</html>

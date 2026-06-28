@@ -1,0 +1,90 @@
+<?php
+/**
+ * Partial: build-preview-card.phtml
+ * Expects: $build (array with keys: id, title, description, build_type, perks[], item, addons[], character)
+ */
+$buildTitle = htmlspecialchars($build['title'] ?? 'Sans titre');
+$buildType = $build['build_type'] ?? 'survivor';
+$perks = $build['perks'] ?? [];
+$item = $build['item'] ?? null;
+$addons = array_slice($build['addons'] ?? [], 0, 2);
+$character = $build['character'] ?? null;
+$BASE = $basePath ?? rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'])), '/');
+
+// Fill perks up to 4 slots
+while (count($perks) < 4) { $perks[] = null; }
+$perks = array_slice($perks, 0, 4);
+
+$positions = [
+    'top-0      left-1/2   -translate-x-1/2',           // top
+    'top-1/2    left-0     -translate-y-1/2',            // left
+    'top-1/2    right-0    -translate-y-1/2',            // right
+    'bottom-0   left-1/2   -translate-x-1/2',            // bottom
+];
+?>
+<a href="<?= $BASE ?>/build/<?= (int)$build['id'] ?>"
+   class="group block rounded-xl bg-[rgba(15,20,30,0.9)] border border-[rgba(255,255,255,0.07)] hover:border-[#ff4d4d] transition-all duration-200 overflow-hidden shadow-lg hover:-translate-y-1 relative">
+
+    <!-- Header: title + type badge -->
+    <div class="px-3 pt-3 pb-2 flex justify-between items-start gap-2 relative z-10">
+        <h4 class="text-white font-bold text-xs leading-tight truncate flex-1"><?= $buildTitle ?></h4>
+        <span class="shrink-0 text-[8px] px-1.5 py-0.5 rounded font-bold uppercase tracking-wide <?= $buildType === 'killer' ? 'bg-red-500/20 text-red-400 border border-red-500/30' : 'bg-blue-500/20 text-blue-400 border border-blue-500/30' ?>">
+            <?= $buildType === 'killer' ? 'Killer' : 'Surv' ?>
+        </span>
+    </div>
+
+    <!-- Perks + Item/Addons zone -->
+    <div class="px-3 pb-3 flex items-center justify-center gap-4 relative z-10">
+
+        <!-- Perk diamonds — centered in a fixed square container -->
+        <div class="relative w-[88px] h-[88px] shrink-0 flex items-center justify-center">
+            <?php foreach ($perks as $idx => $perk):
+                $pos = $positions[$idx];
+                $iconPath = '';
+                if ($perk && !empty($perk['icon'])) {
+                    $cat = $perk['category'] ?? 'survivor';
+                    $iconPath = $BASE . $perk['icon'];
+                }
+            ?>
+            <div class="absolute <?= $pos ?> w-8 h-8 rotate-45 overflow-hidden rounded-sm bg-[rgba(255,255,255,0.04)] border border-[rgba(255,255,255,0.1)] flex items-center justify-center">
+                <?php if ($iconPath): ?>
+                <img src="<?= $iconPath ?>" alt="<?= htmlspecialchars($perk['name'] ?? '') ?>"
+                     class="-rotate-45 w-[140%] max-w-[140%] h-[140%] max-h-[140%] object-contain scale-[1.3]">
+                <?php endif; ?>
+            </div>
+            <?php endforeach; ?>
+        </div>
+
+        <!-- Item + Addons column (survivor only, or just addons for killer) -->
+        <?php if ($item || !empty($addons)): ?>
+        <div class="flex flex-col items-center gap-1.5 shrink-0">
+            <?php if ($item): ?>
+            <?php $itemIcon = !empty($item['icon']) ? $BASE . $item['icon'] : ''; ?>
+            <div class="w-10 h-10 rounded-md bg-[rgba(255,255,255,0.04)] border border-[rgba(255,255,255,0.1)] flex items-center justify-center overflow-hidden">
+                <?php if ($itemIcon): ?>
+                <img src="<?= $itemIcon ?>" alt="<?= htmlspecialchars($item['name']) ?>" class="w-[90%] h-[90%] object-contain">
+                <?php endif; ?>
+            </div>
+            <?php endif; ?>
+
+            <?php if (!empty($addons)): ?>
+            <div class="flex flex-row items-center justify-center gap-1">
+                <?php foreach ($addons as $addon): ?>
+                <?php $addonIcon = !empty($addon['icon']) ? $BASE . $addon['icon'] : ''; ?>
+                <div class="w-6 h-6 rounded bg-[rgba(255,255,255,0.04)] border border-[rgba(255,255,255,0.1)] flex items-center justify-center overflow-hidden">
+                    <?php if ($addonIcon): ?>
+                    <img src="<?= $addonIcon ?>" alt="<?= htmlspecialchars($addon['name']) ?>" class="w-full h-full object-contain">
+                    <?php endif; ?>
+                </div>
+                <?php endforeach; ?>
+            </div>
+            <?php endif; ?>
+        </div>
+        <?php endif; ?>
+    </div>
+
+    <!-- Background Character Image -->
+    <?php if ($character && !empty($character['icon'])): ?>
+        <img src="<?= $BASE . $character['icon'] ?>" alt="" class="absolute bottom-0 right-0 w-28 h-28 object-contain opacity-50 pointer-events-none drop-shadow-xl" style="mask-image: linear-gradient(to top, rgba(0,0,0,1) 50%, rgba(0,0,0,0) 100%); -webkit-mask-image: linear-gradient(to right, rgba(0,0,0,0) 0%, rgba(0,0,0,1) 30%);">
+    <?php endif; ?>
+</a>

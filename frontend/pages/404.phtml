@@ -1,0 +1,36 @@
+<?php
+$pageTitle = 'Page not found | Beyond Fog';
+require_once __DIR__ . '/../partials/head.phtml';
+?>
+
+    <div class="fog-wrapper">
+        <div class="fog"></div>
+        <div class="circle circle-1"></div>
+        <div class="circle circle-2"></div>
+    </div>
+
+    <?php include ROOT_PATH . '/frontend/partials/navbar.phtml'; ?>
+
+    <main class="w-full max-w-4xl mx-auto py-16 px-4 relative z-10 flex flex-col items-center justify-center text-center">
+        <div class="bg-cardBg border border-white/10 rounded-2xl shadow-xl overflow-hidden backdrop-blur-md p-10 max-w-xl w-full relative">
+            <div class="absolute -top-10 -right-10 w-32 h-32 bg-accent/20 rounded-full blur-2xl"></div>
+            <div class="absolute -bottom-10 -left-10 w-32 h-32 bg-purple-500/20 rounded-full blur-2xl"></div>
+            
+            <h1 class="text-6xl md:text-8xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-accent to-red-500 mb-6 drop-shadow-[0_2px_10px_rgba(255,77,77,0.3)]">404</h1>
+            <h2 class="text-2xl md:text-3xl font-bold text-white mb-4">Lost in the fog?</h2>
+            
+            <p class="text-textMuted mb-8 leading-relaxed text-lg">
+                The page you are looking for does not exist, or the Entity has denied you access.
+            </p>
+            
+            <a href="<?= $basePath ?>/" class="inline-flex items-center gap-2 px-8 py-3 bg-accent hover:bg-red-600 text-white font-bold rounded-xl transition-all shadow-lg shadow-accent/20 hover:shadow-accent/40 hover:-translate-y-1">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                    <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                </svg>
+                Return to shelter
+            </a>
+        </div>
+    </main>
+</body>
+</html>

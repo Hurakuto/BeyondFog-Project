@@ -1,0 +1,215 @@
+<?php
+require_once dirname(dirname(dirname(__FILE__))) . '/backend/bootstrap.php';
+?>
+<?php
+require_once ROOT_PATH . '/frontend/partials/navbar.phtml';
+?>
+
+<main class="container mx-auto px-4 mt-8 mb-12">
+    <div class="flex flex-col md:flex-row gap-8">
+        <!-- Sidebar Navigation -->
+        <div class="w-full md:w-1/4">
+            <div class="bg-[rgba(15,23,42,0.6)] backdrop-blur-md border border-[rgba(255,255,255,0.08)] rounded-xl overflow-hidden shadow-xl" id="settings-nav">
+                <a href="#profile-settings" class="flex items-center gap-3 px-5 py-4 border-b border-[rgba(255,255,255,0.05)] text-white hover:bg-white/5 transition-colors cursor-pointer" data-target="profile-settings">
+                    <i class="fas fa-user w-5 text-center text-accent"></i> 
+                    <span class="font-medium">Profile</span>
+                </a>
+                <a href="#account-settings" class="flex items-center gap-3 px-5 py-4 border-b border-[rgba(255,255,255,0.05)] text-gray-400 hover:bg-white/5 hover:text-white transition-colors cursor-pointer" data-target="account-settings">
+                    <i class="fas fa-lock w-5 text-center"></i> 
+                    <span class="font-medium">Security</span>
+                </a>
+                <a href="#notifications-settings" class="flex items-center gap-3 px-5 py-4 border-b border-[rgba(255,255,255,0.05)] text-gray-400 hover:bg-white/5 hover:text-white transition-colors cursor-pointer" data-target="notifications-settings">
+                    <i class="fas fa-bell w-5 text-center"></i> 
+                    <span class="font-medium">Notifications</span>
+                </a>
+                <a href="#privacy-settings" class="flex items-center gap-3 px-5 py-4 text-gray-400 hover:bg-white/5 hover:text-white transition-colors cursor-pointer" data-target="privacy-settings">
+                    <i class="fas fa-shield-alt w-5 text-center"></i> 
+                    <span class="font-medium">Privacy</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Content Area -->
+        <div class="w-full md:w-3/4">
+            <!-- Profil Settings -->
+            <div class="settings-pane block" id="profile-settings">
+                <div class="bg-[rgba(15,23,42,0.6)] backdrop-blur-md border border-[rgba(255,255,255,0.08)] rounded-xl shadow-xl">
+                    <div class="px-6 py-4 border-b border-[rgba(255,255,255,0.08)]">
+                        <h5 class="text-xl font-bold text-white m-0">Profile Settings</h5>
+                    </div>
+                    <div class="p-6">
+                        <form id="profileForm" class="space-y-5">
+                            <div>
+                                <label for="username" class="block text-sm font-medium text-gray-300 mb-1">Username</label>
+                                <input type="text" class="w-full bg-[rgba(15,23,42,0.8)] border border-[rgba(255,255,255,0.1)] text-white rounded-lg px-4 py-2.5 focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-colors" id="username" name="username">
+                            </div>
+
+                            <div>
+                                <label for="email" class="block text-sm font-medium text-gray-300 mb-1">Email</label>
+                                <input type="email" class="w-full bg-[rgba(15,23,42,0.8)] border border-[rgba(255,255,255,0.1)] text-white rounded-lg px-4 py-2.5 focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-colors" id="email" name="email">
+                            </div>
+
+                            <div>
+                                <label for="bio" class="block text-sm font-medium text-gray-300 mb-1">Bio</label>
+                                <textarea class="w-full bg-[rgba(15,23,42,0.8)] border border-[rgba(255,255,255,0.1)] text-white rounded-lg px-4 py-2.5 focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-colors" id="bio" name="bio" rows="3"></textarea>
+                            </div>
+
+                            <div>
+                                <label for="avatar" class="block text-sm font-medium text-gray-300 mb-1">Avatar URL</label>
+                                <input type="text" class="w-full bg-[rgba(15,23,42,0.8)] border border-[rgba(255,255,255,0.1)] text-white rounded-lg px-4 py-2.5 focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-colors" id="avatar" name="avatar">
+                            </div>
+
+                            <div class="pt-2">
+                                <button type="submit" class="bg-accent hover:bg-red-600 text-white font-bold py-2.5 px-6 rounded-lg transition-colors flex items-center gap-2">
+                                    <i class="fas fa-save"></i> Save Changes
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sécurité Settings -->
+            <div class="settings-pane hidden" id="account-settings">
+                <div class="bg-[rgba(15,23,42,0.6)] backdrop-blur-md border border-[rgba(255,255,255,0.08)] rounded-xl shadow-xl">
+                    <div class="px-6 py-4 border-b border-[rgba(255,255,255,0.08)]">
+                        <h5 class="text-xl font-bold text-white m-0">Account Security</h5>
+                    </div>
+                    <div class="p-6">
+                        <form id="securityForm" class="space-y-5">
+                            <div>
+                                <label for="currentPassword" class="block text-sm font-medium text-gray-300 mb-1">Current password</label>
+                                <input type="password" class="w-full bg-[rgba(15,23,42,0.8)] border border-[rgba(255,255,255,0.1)] text-white rounded-lg px-4 py-2.5 focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-colors" id="currentPassword" name="currentPassword">
+                            </div>
+
+                            <div>
+                                <label for="newPassword" class="block text-sm font-medium text-gray-300 mb-1">New password</label>
+                                <input type="password" class="w-full bg-[rgba(15,23,42,0.8)] border border-[rgba(255,255,255,0.1)] text-white rounded-lg px-4 py-2.5 focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-colors" id="newPassword" name="newPassword">
+                            </div>
+
+                            <div>
+                                <label for="confirmPassword" class="block text-sm font-medium text-gray-300 mb-1">Confirm password</label>
+                                <input type="password" class="w-full bg-[rgba(15,23,42,0.8)] border border-[rgba(255,255,255,0.1)] text-white rounded-lg px-4 py-2.5 focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-colors" id="confirmPassword" name="confirmPassword">
+                            </div>
+
+                            <div class="pt-2">
+                                <button type="submit" class="bg-accent hover:bg-red-600 text-white font-bold py-2.5 px-6 rounded-lg transition-colors flex items-center gap-2">
+                                    <i class="fas fa-key"></i> Update password
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Notifications Settings -->
+            <div class="settings-pane hidden" id="notifications-settings">
+                <div class="bg-[rgba(15,23,42,0.6)] backdrop-blur-md border border-[rgba(255,255,255,0.08)] rounded-xl shadow-xl">
+                    <div class="px-6 py-4 border-b border-[rgba(255,255,255,0.08)]">
+                        <h5 class="text-xl font-bold text-white m-0">Notification Preferences</h5>
+                    </div>
+                    <div class="p-6">
+                        <form id="notificationsForm" class="space-y-4">
+                            <label class="flex items-center gap-3 cursor-pointer p-3 rounded-lg hover:bg-white/5 border border-transparent hover:border-[rgba(255,255,255,0.05)] transition-colors">
+                                <input type="checkbox" id="emailNotifications" name="emailNotifications" checked class="w-5 h-5 rounded border-gray-600 text-accent focus:ring-accent bg-gray-800">
+                                <span class="text-gray-300 select-none">Receive notification emails</span>
+                            </label>
+
+                            <label class="flex items-center gap-3 cursor-pointer p-3 rounded-lg hover:bg-white/5 border border-transparent hover:border-[rgba(255,255,255,0.05)] transition-colors">
+                                <input type="checkbox" id="teamNotifications" name="teamNotifications" checked class="w-5 h-5 rounded border-gray-600 text-accent focus:ring-accent bg-gray-800">
+                                <span class="text-gray-300 select-none">Team notifications</span>
+                            </label>
+
+                            <label class="flex items-center gap-3 cursor-pointer p-3 rounded-lg hover:bg-white/5 border border-transparent hover:border-[rgba(255,255,255,0.05)] transition-colors">
+                                <input type="checkbox" id="buildComments" name="buildComments" checked class="w-5 h-5 rounded border-gray-600 text-accent focus:ring-accent bg-gray-800">
+                                <span class="text-gray-300 select-none">Comments on builds</span>
+                            </label>
+
+                            <div class="pt-4 mt-2 border-t border-[rgba(255,255,255,0.08)]">
+                                <button type="submit" class="bg-accent hover:bg-red-600 text-white font-bold py-2.5 px-6 rounded-lg transition-colors flex items-center gap-2">
+                                    <i class="fas fa-save"></i> Save Preferences
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Confidentialité Settings -->
+            <div class="settings-pane hidden" id="privacy-settings">
+                <div class="bg-[rgba(15,23,42,0.6)] backdrop-blur-md border border-[rgba(255,255,255,0.08)] rounded-xl shadow-xl">
+                    <div class="px-6 py-4 border-b border-[rgba(255,255,255,0.08)]">
+                        <h5 class="text-xl font-bold text-white m-0">Privacy</h5>
+                    </div>
+                    <div class="p-6">
+                        <form id="privacyForm" class="space-y-4">
+                            <label class="flex items-center gap-3 cursor-pointer p-3 rounded-lg hover:bg-white/5 border border-transparent hover:border-[rgba(255,255,255,0.05)] transition-colors">
+                                <input type="checkbox" id="publicProfile" name="publicProfile" checked class="w-5 h-5 rounded border-gray-600 text-accent focus:ring-accent bg-gray-800">
+                                <span class="text-gray-300 select-none">Public profile</span>
+                            </label>
+
+                            <label class="flex items-center gap-3 cursor-pointer p-3 rounded-lg hover:bg-white/5 border border-transparent hover:border-[rgba(255,255,255,0.05)] transition-colors">
+                                <input type="checkbox" id="showBuilds" name="showBuilds" checked class="w-5 h-5 rounded border-gray-600 text-accent focus:ring-accent bg-gray-800">
+                                <span class="text-gray-300 select-none">Show my builds publicly</span>
+                            </label>
+
+                            <label class="flex items-center gap-3 cursor-pointer p-3 rounded-lg hover:bg-white/5 border border-transparent hover:border-[rgba(255,255,255,0.05)] transition-colors">
+                                <input type="checkbox" id="allowMessages" name="allowMessages" checked class="w-5 h-5 rounded border-gray-600 text-accent focus:ring-accent bg-gray-800">
+                                <span class="text-gray-300 select-none">Allow private messages</span>
+                            </label>
+
+                            <div class="pt-4 mt-2 border-t border-[rgba(255,255,255,0.08)]">
+                                <button type="submit" class="bg-primary hover:bg-blue-600 text-white font-bold py-2.5 px-6 rounded-lg transition-colors flex items-center gap-2">
+                                    <i class="fas fa-save"></i> Save Privacy Settings
+                                </button>
+                            </div>
+                            
+                            <div class="pt-6 mt-6 border-t border-[rgba(255,77,77,0.3)]">
+                                <h6 class="text-red-400 font-bold mb-3">Danger zone</h6>
+                                <p class="text-sm text-gray-400 mb-4">Once you delete your account, there is no going back. Please be certain.</p>
+                                <button type="button" class="border border-red-500 text-red-500 hover:bg-red-500 hover:text-white font-bold py-2 px-4 rounded-lg transition-colors flex items-center gap-2" id="deleteAccountBtn">
+                                    <i class="fas fa-trash"></i> Delete my account
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script>
+    // Tab switching logic for the new tailwind layout
+    document.addEventListener('DOMContentLoaded', () => {
+        const links = document.querySelectorAll('#settings-nav a');
+        const panes = document.querySelectorAll('.settings-pane');
+
+        links.forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const targetId = link.getAttribute('data-target');
+                
+                // Update links styling
+                links.forEach(l => {
+                    l.classList.remove('text-white', 'border-accent');
+                    l.classList.add('text-gray-400');
+                    l.querySelector('i').classList.remove('text-accent');
+                });
+                link.classList.remove('text-gray-400');
+                link.classList.add('text-white');
+                link.querySelector('i').classList.add('text-accent');
+
+                // Update panes visibility
+                panes.forEach(pane => {
+                    pane.classList.remove('block');
+                    pane.classList.add('hidden');
+                });
+                document.getElementById(targetId).classList.remove('hidden');
+                document.getElementById(targetId).classList.add('block');
+            });
+        });
+    });
+</script>
+
+<script src="./frontend/js/settings.js"></script>

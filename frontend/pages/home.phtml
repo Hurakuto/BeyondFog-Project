@@ -1,0 +1,104 @@
+<?php
+$pageTitle = 'Home | Beyond Fog';
+require_once __DIR__ . '/../partials/head.phtml';
+?>
+
+    <!-- Background Effect -->
+    <div class="fixed inset-0 z-0 overflow-hidden pointer-events-none">
+        <div class="absolute top-[-20%] left-[-10%] w-[50%] h-[50%] rounded-full bg-red-900/20 blur-[120px]"></div>
+        <div class="absolute bottom-[-20%] right-[-10%] w-[50%] h-[50%] rounded-full bg-indigo-900/20 blur-[120px]"></div>
+    </div>
+
+    <?php include __DIR__ . '/../partials/navbar.phtml'; ?>
+
+    <div class="w-full max-w-6xl py-8 px-4 mx-auto relative z-10">
+        <!-- Message d'accueil et d'intro simple -->
+        <div class="text-center my-8">
+            <?php if (isset($username)): ?>
+                <h1 class="text-3xl md:text-4xl font-extrabold text-white mb-2">Welcome to the Fog, <span class="text-killer"><?= htmlspecialchars($username) ?></span>!</h1>
+                <p class="text-textMuted text-sm max-w-xl mx-auto">Ready to face a new trial? Retrieve your strategies, manage your builds, and survive.</p>
+            <?php else: ?>
+                <h1 class="text-3xl md:text-4xl font-extrabold text-white mb-2">Welcome to the Fog</h1>
+                <p class="text-textMuted text-sm max-w-xl mx-auto">Explore new strategies, create your builds, and share them with the community.</p>
+            <?php endif; ?>
+        </div>
+
+        <!-- Global Search Bar -->
+        <div class="max-w-2xl mx-auto mb-10 relative z-20">
+            <div class="relative">
+                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                    <i class="fas fa-search text-gray-400"></i>
+                </div>
+                <input type="text" id="globalSearchInput" class="block w-full pl-10 pr-3 py-3 border border-gray-700 rounded-lg leading-5 bg-secondary-dark text-gray-300 placeholder-gray-500 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary sm:text-sm transition-colors" placeholder="Search a player, team, or perk...">
+                <div id="globalSearchResults" class="absolute z-50 w-full mt-2 bg-secondary border border-gray-700 rounded-lg shadow-lg hidden">
+                    <!-- Results injected by search.js -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Section des listes horizontales de builds -->
+        <div class="space-y-10 w-full mt-10">
+            
+            <!-- Liste 1 : Derniers Builds Publics -->
+            <div>
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-xl font-bold text-[#ff4d4d]">Latest Public Builds</h3>
+                    <a href="./builds" class="text-xs bg-red-500/10 hover:bg-[#ff4d4d] text-white border border-[#ff4d4d] px-3 py-1.5 rounded transition duration-200 font-semibold">View More</a>
+                </div>
+                <?php if (empty($latestPublicBuilds)): ?>
+                    <div class="p-6 rounded-xl bg-[rgba(20,20,25,0.4)] border border-[rgba(255,255,255,0.05)] text-center text-gray-500 text-sm">
+                        No public builds available yet.
+                    </div>
+                <?php else: ?>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-4">
+                        <?php foreach ($latestPublicBuilds as $build): ?>
+                            <?php include __DIR__ . '/../partials/build-preview-card.phtml'; ?>
+                        <?php endforeach; ?>
+                    </div>
+                <?php endif; ?>
+            </div>
+
+            <?php if (isset($username)): ?>
+            <!-- Liste 2 : Mes Derniers Builds -->
+            <div>
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-xl font-bold text-[#ff4d4d]">My Latest Builds</h3>
+                    <a href="./my-builds" class="text-xs bg-red-500/10 hover:bg-[#ff4d4d] text-white border border-[#ff4d4d] px-3 py-1.5 rounded transition duration-200 font-semibold">View More</a>
+                </div>
+                <?php if (empty($myBuilds)): ?>
+                    <div class="p-6 rounded-xl bg-[rgba(20,20,25,0.4)] border border-[rgba(255,255,255,0.05)] text-center text-gray-500 text-sm">
+                        You have not created any builds yet.
+                    </div>
+                <?php else: ?>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-4">
+                        <?php foreach ($myBuilds as $build): ?>
+                            <?php include __DIR__ . '/../partials/build-preview-card.phtml'; ?>
+                        <?php endforeach; ?>
+                    </div>
+                <?php endif; ?>
+            </div>
+
+            <!-- Liste 3 : Mes Favoris Récents -->
+            <div>
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-xl font-bold text-[#ff4d4d]">My Recent Favorites</h3>
+                    <a href="./builds" class="text-xs bg-red-500/10 hover:bg-[#ff4d4d] text-white border border-[#ff4d4d] px-3 py-1.5 rounded transition duration-200 font-semibold">View More</a>
+                </div>
+                <?php if (empty($myFavorites)): ?>
+                    <div class="p-6 rounded-xl bg-[rgba(20,20,25,0.4)] border border-[rgba(255,255,255,0.05)] text-center text-gray-500 text-sm">
+                        You have no favorites yet.
+                    </div>
+                <?php else: ?>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-4">
+                        <?php foreach ($myFavorites as $build): ?>
+                            <?php include __DIR__ . '/../partials/build-preview-card.phtml'; ?>
+                        <?php endforeach; ?>
+                    </div>
+                <?php endif; ?>
+            </div>
+            <?php endif; ?>
+        </div>
+    </div>
+    <script src="<?= $basePath ?>/frontend/js/search.js"></script>
+</body>
+</html>

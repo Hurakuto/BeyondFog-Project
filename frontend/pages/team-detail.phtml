@@ -1,0 +1,187 @@
+<?php
+$basePath = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'])), '/');
+?>
+<!DOCTYPE html>
+<html lang="en" class="bg-[#0a0f1c] text-white">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Team Detail | Beyond Fog</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <?php require_once dirname(__FILE__) . '/../partials/tailwind.phtml'; ?>
+</head>
+<body class="min-h-screen relative overflow-x-hidden">
+    <!-- Fog background using tailwind utilities -->
+    <div class="fixed inset-0 pointer-events-none z-[-1] overflow-hidden bg-[#0a0f1c]">
+        <div class="absolute inset-0 bg-cover bg-center opacity-30" style="background-image: url('<?= $basePath ?>/frontend/assets/fog_bg.jpg'); mix-blend-mode: overlay;"></div>
+        <div class="absolute -top-[20%] -left-[10%] w-[50%] h-[50%] rounded-full bg-blue-900/20 blur-[120px]"></div>
+        <div class="absolute top-[40%] -right-[10%] w-[40%] h-[40%] rounded-full bg-red-900/10 blur-[120px]"></div>
+    </div>
+
+    <!-- Barre de Navigation -->
+    <?php require_once ROOT_PATH . '/frontend/partials/navbar.phtml'; ?>
+
+    <main class="max-w-[1200px] mx-auto px-4 mt-8 pb-12 relative z-10">
+        <div class="flex flex-col lg:flex-row gap-6">
+            <!-- Left column: Team info + Tabs (Membres/Builds) -->
+            <div class="lg:w-2/3 flex flex-col gap-6">
+                <!-- Team Info Card -->
+                <div class="bg-[rgba(30,41,59,0.7)] backdrop-blur-md border border-[rgba(255,255,255,0.08)] rounded-xl shadow-xl overflow-hidden relative">
+                    <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-[#ff4d4d] to-purple-400"></div>
+                    <div class="p-6 md:p-8">
+                        <h1 id="teamName" class="text-3xl md:text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-[#ff4d4d] to-white mb-3"></h1>
+                        <p id="teamDescription" class="text-gray-400 italic mb-6 text-base md:text-lg"></p>
+                        <div class="flex flex-wrap gap-6 text-sm text-gray-300 bg-black/20 p-4 rounded-lg border border-[rgba(255,255,255,0.05)]">
+                            <p class="mb-0 flex items-center gap-2">
+                                <i class="fas fa-calendar-alt text-[#ff4d4d]"></i>
+                                <strong>Created at:</strong>
+                                <span id="teamCreatedAt" class="text-white"></span>
+                            </p>
+                            <p class="mb-0 flex items-center gap-2">
+                                <i class="fas fa-crown text-yellow-500"></i>
+                                <strong>Leader:</strong>
+                                <span id="teamLeader" class="text-white"></span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mini Tab Menu -->
+                <div class="flex gap-2 overflow-x-auto pb-2 border-b border-[rgba(255,255,255,0.1)]">
+                    <button class="team-tab px-4 py-3 font-semibold text-gray-400 hover:text-white border-b-2 border-transparent transition-all whitespace-nowrap active" data-tab="membres" id="tabMembres">
+                        <i class="fas fa-users mr-2"></i> Members <span class="bg-[#ff4d4d] text-white text-xs px-2 py-0.5 rounded-full ml-1" id="memberCount">0</span>
+                    </button>
+                    <button class="team-tab px-4 py-3 font-semibold text-gray-400 hover:text-white border-b-2 border-transparent transition-all whitespace-nowrap" data-tab="builds" id="tabBuilds">
+                        <i class="fas fa-hammer mr-2"></i> Builds
+                    </button>
+                    <button class="team-tab px-4 py-3 font-semibold text-gray-400 hover:text-white border-b-2 border-transparent transition-all whitespace-nowrap" data-tab="activite" id="tabActivite">
+                        <i class="fas fa-history mr-2"></i> Recent Activity
+                    </button>
+                </div>
+
+                <!-- Tab Content: Membres -->
+                <div class="tab-panel block" id="panelMembres">
+                    <div class="bg-[rgba(30,41,59,0.7)] backdrop-blur-md border border-[rgba(255,255,255,0.08)] rounded-xl shadow-xl overflow-hidden p-6">
+                        <div id="membersList" class="flex flex-col gap-3"></div>
+                    </div>
+                </div>
+
+                <!-- Tab Content: Builds -->
+                <div class="tab-panel hidden" id="panelBuilds">
+                    <div class="bg-[rgba(30,41,59,0.7)] backdrop-blur-md border border-[rgba(255,255,255,0.08)] rounded-xl shadow-xl overflow-hidden p-6">
+                        <div id="buildsListContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                    </div>
+                </div>
+
+                <!-- Tab Content: Activité Récente -->
+                <div class="tab-panel hidden" id="panelActivite">
+                    <div class="bg-[rgba(30,41,59,0.7)] backdrop-blur-md border border-[rgba(255,255,255,0.08)] rounded-xl shadow-xl overflow-hidden p-6">
+                        <div id="activiteListContainer"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right column: Actions + Invitations -->
+            <div class="lg:w-1/3 flex flex-col gap-6">
+                <div class="bg-[rgba(30,41,59,0.7)] backdrop-blur-md border border-[rgba(255,255,255,0.08)] rounded-xl shadow-xl overflow-hidden" id="actionsCard">
+                    <div class="bg-[rgba(15,23,42,0.4)] border-b border-[rgba(255,255,255,0.05)] px-6 py-4">
+                        <h5 class="text-lg font-bold text-[#ff4d4d] m-0">Actions</h5>
+                    </div>
+                    <div class="p-6 flex flex-col gap-3">
+                        <button id="editTeamBtn" class="w-full text-left px-4 py-3 rounded-lg border border-indigo-500/50 text-indigo-400 hover:bg-indigo-500/20 hover:text-white transition-colors font-medium hidden">
+                            <i class="fas fa-edit w-6 text-center mr-2"></i> Edit team
+                        </button>
+                        <button id="inviteBtn" class="w-full text-left px-4 py-3 rounded-lg border border-emerald-500/50 text-emerald-400 hover:bg-emerald-500/20 hover:text-white transition-colors font-medium hidden">
+                            <i class="fas fa-user-plus w-6 text-center mr-2"></i> Invite member
+                        </button>
+                        <button id="deleteTeamBtn" class="w-full text-left px-4 py-3 rounded-lg border border-red-500/50 text-red-400 hover:bg-red-500/20 hover:text-white transition-colors font-medium hidden">
+                            <i class="fas fa-trash w-6 text-center mr-2"></i> Delete team
+                        </button>
+                        <button id="leaveBtn" class="w-full text-left px-4 py-3 rounded-lg border border-red-500/50 text-red-400 hover:bg-red-500/20 hover:text-white transition-colors font-medium hidden">
+                            <i class="fas fa-sign-out-alt w-6 text-center mr-2"></i> Leave team
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-[rgba(30,41,59,0.7)] backdrop-blur-md border border-[rgba(255,255,255,0.08)] rounded-xl shadow-xl overflow-hidden hidden" id="pendingInvitationsCard">
+                    <div class="bg-[rgba(15,23,42,0.4)] border-b border-[rgba(255,255,255,0.05)] px-6 py-4">
+                        <h5 class="text-lg font-bold text-gray-300 m-0">Pending Invitations</h5>
+                    </div>
+                    <div class="p-6">
+                        <div id="pendingInvitations" class="flex flex-col gap-2"></div>
+                        <div id="noInvitations" class="p-4 rounded-lg bg-blue-500/10 border border-blue-500/20 text-blue-400 text-sm text-center">
+                            No pending invitations
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Edit Team Modal -->
+    <div id="editTeamModal" class="hidden fixed inset-0 z-50 overflow-y-auto" aria-labelledby="editTeamModalLabel" role="dialog" aria-modal="true">
+        <div class="flex items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+            <div class="fixed inset-0 bg-black/70 backdrop-blur-sm transition-opacity" aria-hidden="true" onclick="document.getElementById('editTeamModal').classList.add('hidden')"></div>
+            <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+            <div class="inline-block align-bottom bg-[#111827] border border-[rgba(255,255,255,0.1)] rounded-2xl shadow-2xl text-left overflow-hidden transform transition-all sm:my-8 sm:align-middle sm:max-w-lg w-full">
+                <div class="border-b border-[rgba(255,255,255,0.08)] px-6 py-4 flex justify-between items-center">
+                    <h5 class="text-xl font-bold text-white" id="editTeamModalLabel">Edit team</h5>
+                    <button type="button" class="text-gray-400 hover:text-white transition-colors" onclick="document.getElementById('editTeamModal').classList.add('hidden')"><i class="fas fa-times text-xl"></i></button>
+                </div>
+                <div class="px-6 py-6">
+                    <form id="editTeamForm" class="space-y-4">
+                        <div>
+                            <label for="editTeamName" class="block text-sm font-medium text-gray-300 mb-1">Team Name</label>
+                            <input type="text" class="w-full bg-[rgba(15,23,42,0.6)] border border-[rgba(255,255,255,0.1)] text-white rounded-lg px-4 py-2.5 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500" id="editTeamName" required>
+                        </div>
+                        <div>
+                            <label for="editTeamDescription" class="block text-sm font-medium text-gray-300 mb-1">Description</label>
+                            <textarea class="w-full bg-[rgba(15,23,42,0.6)] border border-[rgba(255,255,255,0.1)] text-white rounded-lg px-4 py-2.5 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500" id="editTeamDescription" rows="3"></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="border-t border-[rgba(255,255,255,0.08)] px-6 py-4 flex justify-end gap-3 bg-black/20">
+                    <button type="button" class="px-4 py-2 text-gray-300 hover:text-white hover:bg-white/10 rounded-lg transition-colors font-medium" onclick="document.getElementById('editTeamModal').classList.add('hidden')">Cancel</button>
+                    <button type="button" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-2 px-6 rounded-lg transition-colors" id="saveEditTeamBtn">Save</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Invite Member Modal -->
+    <div id="inviteMemberModal" class="hidden fixed inset-0 z-50 overflow-y-auto" aria-labelledby="inviteMemberModalLabel" role="dialog" aria-modal="true">
+        <div class="flex items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+            <div class="fixed inset-0 bg-black/70 backdrop-blur-sm transition-opacity" aria-hidden="true" onclick="document.getElementById('inviteMemberModal').classList.add('hidden')"></div>
+            <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+            <div class="inline-block align-bottom bg-[#111827] border border-[rgba(255,255,255,0.1)] rounded-2xl shadow-2xl text-left overflow-hidden transform transition-all sm:my-8 sm:align-middle sm:max-w-lg w-full">
+                <div class="border-b border-[rgba(255,255,255,0.08)] px-6 py-4 flex justify-between items-center">
+                    <h5 class="text-xl font-bold text-white" id="inviteMemberModalLabel">Invite a player</h5>
+                    <button type="button" class="text-gray-400 hover:text-white transition-colors" onclick="document.getElementById('inviteMemberModal').classList.add('hidden')"><i class="fas fa-times text-xl"></i></button>
+                </div>
+                <div class="px-6 py-6">
+                    <form id="inviteMemberForm">
+                        <div>
+                            <label for="inviteEmail" class="block text-sm font-medium text-gray-300 mb-1">Player's email address</label>
+                            <input type="email" class="w-full bg-[rgba(15,23,42,0.6)] border border-[rgba(255,255,255,0.1)] text-white rounded-lg px-4 py-2.5 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500" id="inviteEmail" required>
+                        </div>
+                    </form>
+                </div>
+                <div class="border-t border-[rgba(255,255,255,0.08)] px-6 py-4 flex justify-end gap-3 bg-black/20">
+                    <button type="button" class="px-4 py-2 text-gray-300 hover:text-white hover:bg-white/10 rounded-lg transition-colors font-medium" onclick="document.getElementById('inviteMemberModal').classList.add('hidden')">Cancel</button>
+                    <button type="button" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2 px-6 rounded-lg transition-colors" id="sendInviteBtn">Send invitation</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toastContainer" class="fixed top-4 right-4 z-[60] flex flex-col gap-2"></div>
+
+    <script src="<?= $basePath ?>/frontend/js/team-detail.js"></script>
+</body>
+</html>

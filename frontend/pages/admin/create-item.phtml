@@ -1,0 +1,86 @@
+<?php
+/** @var \Models\ItemType[] $itemTypes */
+$pageTitle = 'Create a New Item | Beyond Fog Admin';
+require_once __DIR__ . '/../../partials/head.phtml';
+?>
+
+    <div class="fog-wrapper">
+        <div class="fog"></div>
+        <div class="circle circle-1"></div>
+        <div class="circle circle-2"></div>
+    </div>
+
+    <?php include ROOT_PATH . '/frontend/partials/admin_navbar.phtml'; ?>
+
+    <div class="w-full max-w-4xl mx-auto py-8 px-4 relative z-10">
+        <div class="flex flex-col md:flex-row justify-between items-center mb-8 bg-secondary-dark/60 p-6 rounded-2xl border border-white/10 backdrop-blur-md">
+            <div>
+                <h1 class="text-3xl font-extrabold text-white mb-1">Create a New Item</h1>
+                <p class="text-textMuted text-sm">Add a new item to the database.</p>
+            </div>
+            <a href="<?= $basePath ?>/admin/items" class="mt-4 md:mt-0 px-5 py-2.5 bg-gray-700 hover:bg-gray-600 text-white font-semibold rounded-xl transition-colors">
+                Back
+            </a>
+        </div>
+
+        <div class="bg-cardBg border border-white/10 p-8 rounded-2xl shadow-lg">
+            <form id="createItemForm" class="space-y-6" enctype="multipart/form-data">
+                <div>
+                    <label class="block text-sm font-medium text-white mb-2">Name *</label>
+                    <input type="text" name="name" required class="w-full bg-secondary-dark/60 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all" placeholder="Item name">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-white mb-2">Description</label>
+                    <textarea name="description" rows="4" class="w-full bg-secondary-dark/60 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all" placeholder="Item effect or description"></textarea>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-white mb-2">Role *</label>
+                    <select name="role" required class="w-full bg-secondary-dark/60 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all appearance-none">
+                        <option value="">-- Select --</option>
+                        <option value="survivor">Survivor</option>
+                        <option value="killer">Killer</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-white mb-2">Item Type (optional)</label>
+                    <select name="item_type_id" class="w-full bg-secondary-dark/60 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all appearance-none">
+                        <option value="">-- None --</option>
+                        <?php foreach ($itemTypes as $itemType): ?>
+                            <option value="<?= $itemType->getId() ?>">
+                                <?= htmlspecialchars($itemType->getName()) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-white mb-2">Rarity *</label>
+                    <select name="rarity" required class="w-full bg-secondary-dark/60 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all appearance-none">
+                        <option value="common">Common</option>
+                        <option value="uncommon">Uncommon</option>
+                        <option value="rare">Rare</option>
+                        <option value="very_rare">Very Rare</option>
+                        <option value="ultra_rare">Ultra Rare</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-white mb-2">Icon (image file)</label>
+                    <input type="file" name="icon" accept="image/png,image/jpeg,image/gif,image/webp" class="w-full text-white file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-semibold file:bg-gray-700 file:text-white hover:file:bg-gray-600 transition-colors">
+                </div>
+
+                <div class="pt-4">
+                    <button type="submit" class="w-full py-3 bg-green-600 hover:bg-green-500 text-white font-bold rounded-xl transition-colors shadow-lg shadow-green-600/20">
+                        Create Item
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="<?= $basePath ?>/frontend/js/admin/create-item.js"></script>
+</body>
+</html>

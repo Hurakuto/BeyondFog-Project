@@ -1,0 +1,443 @@
+{
+  "info": {
+    "_postman_id": "beyondfog-api",
+    "name": "BeyondFog API",
+    "description": "Tests API complète pour BeyondFog",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"testuser\",\n  \"email\": \"test@example.com\",\n  \"password\": \"SecurePass123!\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/register",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "register"]
+            }
+          }
+        },
+        {
+          "name": "Verify Email",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"test@example.com\",\n  \"code\": \"123456\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/verify",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "verify"]
+            }
+          }
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"test@example.com\",\n  \"password\": \"SecurePass123!\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/auth/logout",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "logout"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "User Profile",
+      "item": [
+        {
+          "name": "Get Profile",
+          "request": {
+            "method": "GET",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/user/profile",
+              "host": ["{{base_url}}"],
+              "path": ["api", "user", "profile"]
+            }
+          }
+        },
+        {
+          "name": "Update Profile",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"newusername\",\n  \"bio\": \"Killer Expert\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/user/profile",
+              "host": ["{{base_url}}"],
+              "path": ["api", "user", "profile"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Teams",
+      "item": [
+        {
+          "name": "Create Team",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Team Killers\",\n  \"description\": \"Équipe de tueurs compétitifs\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/team/create",
+              "host": ["{{base_url}}"],
+              "path": ["api", "team", "create"]
+            }
+          }
+        },
+        {
+          "name": "Invite to Team",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"team_id\": 1,\n  \"user_id\": 2\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/team/invite",
+              "host": ["{{base_url}}"],
+              "path": ["api", "team", "invite"]
+            }
+          }
+        },
+        {
+          "name": "Accept Invitation",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"invitation_id\": 1\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/invitation/accept",
+              "host": ["{{base_url}}"],
+              "path": ["api", "invitation", "accept"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Game Data",
+      "item": [
+        {
+          "name": "Get Characters",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/characters",
+              "host": ["{{base_url}}"],
+              "path": ["api", "characters"]
+            }
+          }
+        },
+        {
+          "name": "Get Perks",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/perks",
+              "host": ["{{base_url}}"],
+              "path": ["api", "perks"]
+            }
+          }
+        },
+        {
+          "name": "Get Items",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/items",
+              "host": ["{{base_url}}"],
+              "path": ["api", "items"]
+            }
+          }
+        },
+        {
+          "name": "Get Addons",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/addons",
+              "host": ["{{base_url}}"],
+              "path": ["api", "addons"]
+            }
+          }
+        },
+        {
+          "name": "Get Offerings",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/offerings",
+              "host": ["{{base_url}}"],
+              "path": ["api", "offerings"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Builds",
+      "item": [
+        {
+          "name": "Create Build",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Pressure & Spine Chill\",\n  \"build_type\": \"survivor\",\n  \"description\": \"Build défensif avec alertes\",\n  \"visibility\": \"public\",\n  \"characterId\": 1,\n  \"itemId\": 1,\n  \"offeringId\": 1,\n  \"perkIds\": [1, 3, 5, 7],\n  \"addonIds\": [10, 12]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/build/create",
+              "host": ["{{base_url}}"],
+              "path": ["api", "build", "create"]
+            }
+          }
+        },
+        {
+          "name": "Get Build",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/build/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "build", "1"]
+            }
+          }
+        },
+        {
+          "name": "Get My Builds",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/builds/my-builds?page=1&limit=10&search=&type=",
+              "host": ["{{base_url}}"],
+              "path": ["api", "builds", "my-builds"],
+              "query": [
+                {"key": "page", "value": "1"},
+                {"key": "limit", "value": "10"},
+                {"key": "search", "value": ""},
+                {"key": "type", "value": ""}
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Public Builds",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/builds/public?page=1&limit=10&search=&type=",
+              "host": ["{{base_url}}"],
+              "path": ["api", "builds", "public"],
+              "query": [
+                {"key": "page", "value": "1"},
+                {"key": "limit", "value": "10"},
+                {"key": "search", "value": ""},
+                {"key": "type", "value": ""}
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update Build",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Updated Title\",\n  \"description\": \"Updated description\",\n  \"visibility\": \"private\",\n  \"perkIds\": [1, 2, 3, 4]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/build/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "build", "1"]
+            }
+          }
+        },
+        {
+          "name": "Delete Build",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/build/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "build", "1"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin",
+      "item": [
+        {
+          "name": "Create Perk",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"New Perk\",\n  \"description\": \"Description du perk\",\n  \"category\": \"survivor\",\n  \"icon\": \"new_perk.webp\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/admin/perks/create",
+              "host": ["{{base_url}}"],
+              "path": ["api", "admin", "perks", "create"]
+            }
+          }
+        },
+        {
+          "name": "Create Item",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"New Item\",\n  \"description\": \"Description de l'item\",\n  \"item_type_id\": 1,\n  \"icon\": \"new_item.webp\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/admin/items/create",
+              "host": ["{{base_url}}"],
+              "path": ["api", "admin", "items", "create"]
+            }
+          }
+        },
+        {
+          "name": "Create Addon",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"New Addon\",\n  \"description\": \"Description du addon\",\n  \"role\": \"killer\",\n  \"character_id\": 2,\n  \"item_type_id\": null,\n  \"icon\": \"new_addon.webp\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/admin/addons/create",
+              "host": ["{{base_url}}"],
+              "path": ["api", "admin", "addons", "create"]
+            }
+          }
+        },
+        {
+          "name": "Create Offering",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"New Offering\",\n  \"description\": \"Description de l'offrande\",\n  \"icon\": \"new_offering.webp\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/admin/offerings/create",
+              "host": ["{{base_url}}"],
+              "path": ["api", "admin", "offerings", "create"]
+            }
+          }
+        },
+        {
+          "name": "Import Default Data",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/import-default-data",
+              "host": ["{{base_url}}"],
+              "path": ["api", "admin", "import-default-data"]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost/BeyondFog",
+      "type": "string"
+    }
+  ]
+}

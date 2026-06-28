@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="fr" class="bg-[#0a0f1c] text-white">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create a Build | Beyond Fog</title>
+    <?php require_once dirname(__FILE__) . '/../partials/tailwind.phtml'; ?>
+
+</head>
+
+<body class="bg-[#0f172a] text-white font-sans">
+    <?php include __DIR__ . '/../partials/navbar.phtml'; ?>
+    
+    <main class="max-w-[1400px] mx-auto p-5">
+        <h1 class="text-[2.5rem] mb-10 uppercase tracking-widest text-[#ff4d4d] font-bold">
+            Create a Build
+        </h1>
+
+        <form id="buildForm">
+            <!-- Infos de base -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-[30px]">
+                <div class="flex flex-col">
+                    <label class="text-sm font-semibold mb-2 uppercase tracking-[0.5px] text-[#aaa]">Build Name</label>
+                    <input type="text" name="title" required placeholder="Ex: Pressure & Spine Chill" class="bg-[#1e293b] border border-[#444] text-white py-2.5 px-3 rounded-md text-sm transition-colors duration-300 focus:outline-none focus:border-[#ff4d4d] focus:ring-2 focus:ring-[#ff4d4d]/20">
+                </div>
+                <div class="flex flex-col">
+                    <label class="text-sm font-semibold mb-2 uppercase tracking-[0.5px] text-[#aaa]">Build Type</label>
+                    <select name="build_type" id="buildTypeSelect" required class="bg-[#1e293b] border border-[#444] text-white py-2.5 px-3 rounded-md text-sm transition-colors duration-300 focus:outline-none focus:border-[#ff4d4d] focus:ring-2 focus:ring-[#ff4d4d]/20">
+                        <option value="survivor">Survivor</option>
+                        <option value="killer">Killer</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-[30px]">
+                <div class="flex flex-col">
+                    <label class="text-sm font-semibold mb-2 uppercase tracking-[0.5px] text-[#aaa]">Character</label>
+                    <select name="characterId" id="characterSelect" class="bg-[#1e293b] border border-[#444] text-white py-2.5 px-3 rounded-md text-sm transition-colors duration-300 focus:outline-none focus:border-[#ff4d4d] focus:ring-2 focus:ring-[#ff4d4d]/20">
+                        <option value="">-- Loading... --</option>
+                    </select>
+                </div>
+                <div class="flex flex-col">
+                    <label class="text-sm font-semibold mb-2 uppercase tracking-[0.5px] text-[#aaa]">Visibility</label>
+                    <select name="visibility" id="visibilitySelect" class="bg-[#1e293b] border border-[#444] text-white py-2.5 px-3 rounded-md text-sm transition-colors duration-300 focus:outline-none focus:border-[#ff4d4d] focus:ring-2 focus:ring-[#ff4d4d]/20">
+                        <option value="private">Private</option>
+                        <option value="public">Public</option>
+                        <option value="team">Team</option>
+                    </select>
+                </div>
+                <div class="flex flex-col" id="teamSelectGroup" style="display: none;">
+                    <label class="text-sm font-semibold mb-2 uppercase tracking-[0.5px] text-[#aaa]">Team</label>
+                    <select name="teamId" id="teamSelect" class="bg-[#1e293b] border border-[#444] text-white py-2.5 px-3 rounded-md text-sm transition-colors duration-300 focus:outline-none focus:border-[#ff4d4d] focus:ring-2 focus:ring-[#ff4d4d]/20">
+                        <!-- Loaded dynamically -->
+                    </select>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 mb-[30px]">
+                <div class="flex flex-col">
+                    <label class="text-sm font-semibold mb-2 uppercase tracking-[0.5px] text-[#aaa]">Description</label>
+                    <textarea name="description" rows="8" placeholder="Describe your strategy..." class="bg-[#1e293b] border border-[#444] text-white py-2.5 px-3 rounded-md text-sm transition-colors duration-300 focus:outline-none focus:border-[#ff4d4d] focus:ring-2 focus:ring-[#ff4d4d]/20 resize-y min-h-[150px]"></textarea>
+                </div>
+            </div>
+
+            <!-- TAGS SELECTOR -->
+            <div class="bg-[#1e293b] border border-[#444] rounded-lg p-5 mb-[30px]">
+                <div class="text-base font-semibold mb-[15px] uppercase tracking-wider text-[#ff4d4d]">Tags</div>
+                <div class="text-xs text-[#999] mb-3">Select or create tags for your build.</div>
+                
+                <div id="tagsContainer" class="flex flex-wrap gap-2 mb-4">
+                    <!-- Tags will be loaded here -->
+                </div>
+
+                <div class="flex gap-2">
+                    <input type="text" id="newTagInput" placeholder="New tag..." class="flex-1 min-w-0 bg-[#0f172a] border border-[#444] text-white py-2 px-3 rounded-md text-sm focus:outline-none focus:border-[#ff4d4d]">
+                    <button type="button" id="addTagBtn" class="shrink-0 bg-[#ff4d4d] text-white py-2 px-4 rounded-md text-sm hover:bg-red-400 transition">Add</button>
+                </div>
+                
+                <input type="hidden" name="tags" id="selectedTagsInput" value="[]">
+            </div>
+
+            <!-- PERKS SELECTOR -->
+            <div class="bg-[#1e293b] border border-[#444] rounded-lg p-5 mb-[30px]">
+                <div class="text-base font-semibold mb-[15px] uppercase tracking-wider text-[#ff4d4d]">Perks (Select 1-4)</div>
+                
+                <div class="mt-5 pt-5 border-t border-[#444]">
+                    <div class="text-xs text-[#999] mb-3">Click on a slot to choose a perk. Drag & drop to reorder.</div>
+                    <div class="slots-container" id="perkSlots"></div>
+                </div>
+            </div>
+
+            <!-- SYNERGY BAR -->
+            <div class="bg-[#1e293b] border border-[#444] rounded-lg p-5 mb-[30px]" id="synergyContainer">
+                <div class="text-base font-semibold mb-[15px] uppercase tracking-wider text-[#ff4d4d] flex justify-between">
+                    <span>Synergy Level</span>
+                    <span id="synergyScoreDisplay" class="text-white font-bold">0 / 100</span>
+                </div>
+                
+                <div class="w-full bg-[#0f172a] rounded-full h-4 mb-4 border border-[#444] overflow-hidden">
+                    <div id="synergyProgressBar" class="bg-gradient-to-r from-[#ff4d4d] to-red-400 h-4 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+                
+                <ul id="synergyDetailsList" class="text-xs text-[#999] mb-4 list-disc pl-5">
+                    <li>Select perks to analyze synergies</li>
+                </ul>
+
+                <div class="text-sm font-semibold mb-3 uppercase tracking-wider text-[#aaa]">Recommendations</div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3" id="synergyRecommendations">
+                    <div class="text-xs text-[#666] col-span-3">Add perks to get recommendations.</div>
+                </div>
+            </div>
+
+            <!-- ITEM SELECTOR (Survivor only) -->
+            <div class="bg-[#1e293b] border border-[#444] rounded-lg p-5 mb-[30px]" id="itemSelectorContainer" style="display: none;">
+                <div class="text-base font-semibold mb-[15px] uppercase tracking-wider text-[#ff4d4d]">Item (Optional)</div>
+                <div class="text-xs text-[#999] mb-3">Click on the slot to choose an item.</div>
+                <div class="slots-container" id="itemSlots">
+                    <div class="slot" id="itemSlot" data-type="item"><div class="slot-label">Item</div></div>
+                </div>
+            </div>
+
+            <!-- ADDONS SELECTOR -->
+            <div class="bg-[#1e293b] border border-[#444] rounded-lg p-5 mb-[30px]" id="addonSelectorContainer">
+                <div class="text-base font-semibold mb-[15px] uppercase tracking-wider text-[#ff4d4d]">Addons (Optional)</div>
+                <div class="text-xs text-[#999] mb-3">Click on a slot to choose an addon. Drag & drop to reorder.</div>
+                <div class="slots-container addons" id="addonSlots"></div>
+            </div>
+
+            <!-- OFFERING SELECTOR -->
+            <div class="bg-[#1e293b] border border-[#444] rounded-lg p-5 mb-[30px]">
+                <div class="text-base font-semibold mb-[15px] uppercase tracking-wider text-[#ff4d4d]">Offering (Optional)</div>
+                <div class="text-xs text-[#999] mb-3">Click on the slot to choose an offering.</div>
+                <div class="slots-container" id="offeringSlots">
+                    <div class="slot" id="offeringSlot" data-type="offering"><div class="slot-label">Offering</div></div>
+                </div>
+            </div>
+
+            <!-- Submit Button -->
+            <button type="submit" class="w-full p-3.5 bg-gradient-to-br from-[#ff4d4d] to-red-400 border-none text-white text-base font-semibold rounded-md cursor-pointer uppercase tracking-wider transition-all duration-300 mt-5 hover:-translate-y-0.5 hover:shadow-[0_10px_25px_rgba(233,69,96,0.3)] active:translate-y-0">
+                ✨ Create Build ✨
+            </button>
+        </form>
+    </main>
+
+    <!-- MODAL DE SÉLECTION DES PERKS -->
+    <div class="modal-overlay" id="perkModal">
+        <div class="modal">
+            <div class="modal-header">
+                <span>Select a Perk</span>
+                <button class="modal-close" onclick="closePerkModal()" type="button">✕</button>
+            </div>
+            <input type="text" class="modal-search" id="modalPerkSearch" placeholder="🔍 Search a perk...">
+            <div class="modal-content">
+                <div class="modal-items-grid" id="modalPerkGrid"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE SÉLECTION DES ITEMS -->
+    <div class="modal-overlay" id="itemModal">
+        <div class="modal">
+            <div class="modal-header">
+                <span>Select an Item</span>
+                <button class="modal-close" onclick="closeItemModal()" type="button">✕</button>
+            </div>
+            <input type="text" class="modal-search" id="modalItemSearch" placeholder="🔍 Search an item...">
+            <div class="modal-content">
+                <div class="modal-items-grid" id="modalItemGrid"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE SÉLECTION DES ADDONS -->
+    <div class="modal-overlay" id="addonModal">
+        <div class="modal">
+            <div class="modal-header">
+                <span>Select an Addon</span>
+                <button class="modal-close" onclick="closeAddonModal()" type="button">✕</button>
+            </div>
+            <input type="text" class="modal-search" id="modalAddonSearch" placeholder="🔍 Search an addon...">
+            <div class="modal-content">
+                <div class="modal-items-grid" id="modalAddonGrid"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE SÉLECTION DES OFFRANDES -->
+    <div class="modal-overlay" id="offeringModal">
+        <div class="modal">
+            <div class="modal-header">
+                <span>Select an Offering</span>
+                <button class="modal-close" onclick="closeOfferingModal()" type="button">✕</button>
+            </div>
+            <input type="text" class="modal-search" id="modalOfferingSearch" placeholder="🔍 Search an offering...">
+            <div class="modal-content">
+                <div class="modal-items-grid" id="modalOfferingGrid"></div>
+            </div>
+        </div>
+    </div>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
+    <script src="<?= $basePath ?>/frontend/js/create-build.js"></script>
+</body>
+
+</html>

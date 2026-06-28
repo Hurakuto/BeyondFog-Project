@@ -1,0 +1,133 @@
+<?php 
+if (!defined('TAILWIND_LOADED')): define('TAILWIND_LOADED', true); 
+$basePath = $basePath ?? rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'])), '/');
+?>
+<link rel="icon" type="image/webp" href="<?= $basePath ?>/frontend/assets/logo_BeyondFog.webp">
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                fontFamily: {
+                    sans: ['Inter', 'sans-serif'],
+                },
+                keyframes: {
+                    fadeInUp: {
+                        '0%': { opacity: 0, transform: 'translateY(20px)' },
+                        '100%': { opacity: 1, transform: 'translateY(0)' }
+                    }
+                },
+                animation: {
+                    'fade-in-up': 'fadeInUp 0.5s ease forwards'
+                },
+                colors: {
+                    primary: {
+                        DEFAULT: '#ff4d4d',
+                        hover: '#dc2626'
+                    },
+                    secondary: {
+                        DEFAULT: '#1e293b',
+                        dark: '#0f172a'
+                    },
+                    killer: '#ff4d4d',
+                    survivor: '#3b82f6',
+                    bgDark: '#0f172a',
+                    cardBg: 'rgba(30, 41, 59, 0.7)',
+                    textMain: '#f8fafc',
+                    textMuted: '#94a3b8',
+                    accent: '#f59e0b',
+                    error: '#ef4444'
+                }
+            }
+        }
+    }
+</script>
+<style type="text/tailwindcss">
+    @layer base {
+        body {
+            @apply font-sans;
+        }
+    }
+    @layer utilities {
+        .bpc-bg-char {
+            mask-image: linear-gradient(to top, rgba(0,0,0,1) 40%, rgba(0,0,0,0) 100%);
+            -webkit-mask-image: linear-gradient(to right, rgba(0,0,0,0) 0%, rgba(0,0,0,1) 30%);
+            filter: drop-shadow(-4px -4px 6px rgba(0,0,0,0.4));
+        }
+        .build-title-gradient {
+            background: linear-gradient(135deg, #ff4d4d, #ffffff);
+            -webkit-background-clip: text !important;
+            background-clip: text !important;
+            -webkit-text-fill-color: transparent !important;
+            color: #ff4d4d;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+        }
+    }
+    @layer components {
+        .slots-container {
+            @apply flex justify-center gap-[15px] flex-wrap mt-5;
+        }
+        .slot {
+            @apply w-[80px] h-[80px] md:w-[120px] md:h-[120px] bg-[#0f172a] border-2 border-dashed border-[#666] rounded-lg flex items-center justify-center cursor-pointer transition-all duration-300 relative overflow-hidden hover:border-[#ff4d4d] hover:shadow-[0_0_15px_rgba(233,69,96,0.3)];
+        }
+        .slot.drag-over {
+            @apply border-[#ff4d4d] bg-[#ff4d4d]/10 shadow-[0_0_20px_rgba(233,69,96,0.4)];
+        }
+        .slot.filled {
+            @apply border-solid border-[#666] p-0;
+        }
+        .slot.filled img {
+            @apply w-full h-full object-cover;
+        }
+        .slot-label {
+            @apply text-xs text-[#666] text-center pointer-events-none;
+        }
+        .slot-remove {
+            @apply absolute top-[5px] right-[5px] w-6 h-6 bg-[#ff4d4d] border-none rounded-full text-white cursor-pointer font-bold hidden items-center justify-center text-sm z-10;
+        }
+        .slot.filled:hover .slot-remove {
+            @apply flex;
+        }
+        .modal-overlay {
+            @apply hidden fixed inset-0 bg-black/80 z-[1000] justify-center items-center;
+        }
+        .modal-overlay.active {
+            @apply flex;
+        }
+        .modal {
+            @apply bg-[#1e293b] border-2 border-[#ff4d4d] rounded-xl p-4 md:p-[30px] w-[95%] md:w-[90%] max-w-[900px] max-h-[85vh] md:max-h-[80vh] flex flex-col;
+        }
+        .modal-header {
+            @apply text-lg md:text-xl font-semibold text-[#ff4d4d] mb-4 md:mb-5 flex justify-between items-center;
+        }
+        .modal-close {
+            @apply bg-none border-none text-[#ff4d4d] text-[24px] md:text-[28px] cursor-pointer leading-none p-0 hover:text-red-400;
+        }
+        .modal-search {
+            @apply w-full bg-[#0f172a] border border-[#444] py-2 md:py-3 px-3 md:px-4 mb-4 md:mb-5 rounded-md text-white text-sm focus:outline-none focus:border-[#ff4d4d] focus:ring-2 focus:ring-[#ff4d4d]/20;
+        }
+        .modal-content {
+            @apply overflow-y-auto flex-1;
+        }
+        .modal-items-grid {
+            @apply grid grid-cols-[repeat(auto-fill,minmax(70px,1fr))] md:grid-cols-[repeat(auto-fill,minmax(120px,1fr))] gap-2 md:gap-3;
+        }
+        .modal-item {
+            @apply w-full aspect-square bg-[#0f172a] border-2 border-[#444] rounded-lg cursor-pointer transition-all duration-300 flex flex-col items-center justify-center p-1 md:p-2 text-center overflow-hidden hover:border-[#ff4d4d] hover:scale-105 hover:shadow-[0_0_15px_rgba(233,69,96,0.4)];
+        }
+        .modal-item img {
+            @apply w-10 h-10 md:w-20 md:h-20 object-cover rounded mb-1 md:mb-2;
+        }
+        .modal-item-name {
+            @apply text-[9px] md:text-xs text-[#aaa] leading-[1.2];
+        }
+    }
+</style>
+<?php endif; ?>

@@ -1,0 +1,109 @@
+<?php
+$pageTitle = 'Admin Dashboard | Beyond Fog';
+// Includes standard head and Tailwind
+require_once __DIR__ . '/../../partials/head.phtml';
+?>
+
+    <div class="fog-wrapper">
+        <div class="fog"></div>
+        <div class="circle circle-1"></div>
+        <div class="circle circle-2"></div>
+    </div>
+
+    <?php include ROOT_PATH . '/frontend/partials/admin_navbar.phtml'; ?>
+
+    <div class="w-full max-w-6xl mx-auto py-8 px-4 relative z-10">
+        <div class="flex flex-col md:flex-row justify-between items-center mb-8 bg-secondary-dark/60 p-6 rounded-2xl border border-white/10 backdrop-blur-md">
+            <div>
+                <h1 class="text-3xl font-extrabold text-white mb-1">Admin Dashboard</h1>
+                <p class="text-textMuted text-sm">Manage users, builds, and global site data.</p>
+            </div>
+            <a href="<?= $basePath ?>/builds" class="mt-4 md:mt-0 px-5 py-2.5 bg-gray-700 hover:bg-gray-600 text-white font-semibold rounded-xl transition-colors">
+                Back to Site
+            </a>
+        </div>
+
+        <div class="bg-secondary-dark/40 border border-white/5 p-6 rounded-2xl backdrop-blur-sm mb-10 shadow-lg">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="mb-4 md:mb-0 flex-1">
+                    <h3 class="text-lg font-bold text-white mb-1">Base Data</h3>
+                    <p class="text-textMuted text-sm">If the database is empty, you can import initial game data.</p>
+                </div>
+                <button id="importDefaultDataBtn" class="px-5 py-2.5 bg-accent hover:bg-blue-600 text-white font-semibold rounded-xl transition-colors shadow-lg shadow-accent/20 hover:shadow-accent/40 whitespace-nowrap md:ml-4">
+                    Import Default Data
+                </button>
+            </div>
+            <div id="importStatus" class="w-full mt-4 text-sm font-medium empty:hidden"></div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- Users Card -->
+            <div class="bg-cardBg border border-white/10 p-6 rounded-2xl flex flex-col h-full shadow-lg hover:shadow-xl hover:border-white/20 transition-all">
+                <h2 class="text-xl font-bold text-white mb-2">User Management</h2>
+                <p class="text-textMuted text-sm flex-grow mb-6">View and manage all user accounts registered on the platform.</p>
+                <a href="<?= $basePath ?>/admin/users" class="w-full block text-center px-4 py-2.5 bg-accent hover:bg-blue-600 text-white font-semibold rounded-xl transition-colors">
+                    View All Users
+                </a>
+            </div>
+
+            <!-- Perks Card -->
+            <div class="bg-cardBg border border-white/10 p-6 rounded-2xl flex flex-col h-full shadow-lg hover:shadow-xl hover:border-white/20 transition-all">
+                <h2 class="text-xl font-bold text-white mb-2">Perk Management</h2>
+                <p class="text-textMuted text-sm flex-grow mb-6">Manage Survivor and Killer perks from Dead by Daylight.</p>
+                <div class="flex gap-3">
+                    <a href="<?= $basePath ?>/admin/perks" class="w-1/2 block text-center px-3 py-2.5 bg-secondary-dark hover:bg-gray-700 text-white font-semibold rounded-xl transition-colors text-sm border border-white/10 flex items-center justify-center">
+                        All Perks
+                    </a>
+                    <a href="<?= $basePath ?>/admin/perks/create-perk" class="w-1/2 block text-center px-3 py-2.5 bg-green-600 hover:bg-green-500 text-white font-semibold rounded-xl transition-colors text-sm">
+                        Create
+                    </a>
+                </div>
+            </div>
+
+            <!-- Items Card -->
+            <div class="bg-cardBg border border-white/10 p-6 rounded-2xl flex flex-col h-full shadow-lg hover:shadow-xl hover:border-white/20 transition-all">
+                <h2 class="text-xl font-bold text-white mb-2">Item Management</h2>
+                <p class="text-textMuted text-sm flex-grow mb-6">Add or edit items usable by survivors.</p>
+                <div class="flex gap-3">
+                    <a href="<?= $basePath ?>/admin/items" class="w-1/2 block text-center px-3 py-2.5 bg-secondary-dark hover:bg-gray-700 text-white font-semibold rounded-xl transition-colors text-sm border border-white/10 flex items-center justify-center">
+                        All Items
+                    </a>
+                    <a href="<?= $basePath ?>/admin/items/create-item" class="w-1/2 block text-center px-3 py-2.5 bg-green-600 hover:bg-green-500 text-white font-semibold rounded-xl transition-colors text-sm">
+                        Create
+                    </a>
+                </div>
+            </div>
+
+            <!-- Addons Card -->
+            <div class="bg-cardBg border border-white/10 p-6 rounded-2xl flex flex-col h-full shadow-lg hover:shadow-xl hover:border-white/20 transition-all">
+                <h2 class="text-xl font-bold text-white mb-2">Addon Management</h2>
+                <p class="text-textMuted text-sm flex-grow mb-6">Add or edit item add-ons and killer power add-ons.</p>
+                <div class="flex gap-3">
+                    <a href="<?= $basePath ?>/admin/addons" class="w-1/2 block text-center px-3 py-2.5 bg-secondary-dark hover:bg-gray-700 text-white font-semibold rounded-xl transition-colors text-sm border border-white/10 flex items-center justify-center">
+                        All Addons
+                    </a>
+                    <a href="<?= $basePath ?>/admin/addons/create-addon" class="w-1/2 block text-center px-3 py-2.5 bg-green-600 hover:bg-green-500 text-white font-semibold rounded-xl transition-colors text-sm">
+                        Create
+                    </a>
+                </div>
+            </div>
+
+            <!-- Offerings Card -->
+            <div class="bg-cardBg border border-white/10 p-6 rounded-2xl flex flex-col h-full shadow-lg hover:shadow-xl hover:border-white/20 transition-all">
+                <h2 class="text-xl font-bold text-white mb-2">Offering Management</h2>
+                <p class="text-textMuted text-sm flex-grow mb-6">Manage offerings burnt to alter the trial's conditions.</p>
+                <div class="flex gap-3">
+                    <a href="<?= $basePath ?>/admin/offerings" class="w-1/2 block text-center px-3 py-2.5 bg-secondary-dark hover:bg-gray-700 text-white font-semibold rounded-xl transition-colors text-sm border border-white/10 flex items-center justify-center leading-tight">
+                        All Offerings
+                    </a>
+                    <a href="<?= $basePath ?>/admin/offerings/create-offering" class="w-1/2 block text-center px-3 py-2.5 bg-green-600 hover:bg-green-500 text-white font-semibold rounded-xl transition-colors text-sm">
+                        Create
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="<?= $basePath ?>/frontend/js/admin/dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,118 @@
+<?php
+require_once dirname(dirname(dirname(__FILE__))) . '/backend/bootstrap.php';
+$basePath = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'])), '/');
+?>
+<!DOCTYPE html>
+<html lang="fr" class="bg-[#0a0f1c] text-white">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile | Beyond Fog</title>
+    <link rel="stylesheet" href="<?= $basePath ?>/frontend/css/style.css">
+    <link rel="stylesheet" href="<?= $basePath ?>/frontend/css/navbar.css">
+    <link rel="stylesheet" href="<?= $basePath ?>/frontend/css/main.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
+    <?php require_once ROOT_PATH . '/frontend/partials/tailwind.phtml'; ?>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+    <div class="fog-wrapper">
+        <div class="fog"></div>
+        <div class="circle circle-1"></div>
+        <div class="circle circle-2"></div>
+    </div>
+
+    <!-- Barre de Navigation -->
+    <?php require_once ROOT_PATH . '/frontend/partials/navbar.phtml'; ?>
+
+    <main class="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-10 relative z-10">
+        <div class="mb-10 text-center md:text-left">
+            <h1 class="text-3xl md:text-4xl font-extrabold m-0 bg-clip-text text-transparent bg-gradient-to-r from-[#ff4d4d] to-purple-400">Profile Settings</h1>
+            <p class="text-gray-400 mt-2 text-base">Manage your personal information, your biography and your security settings.</p>
+        </div>
+
+        <div id="alertSuccess" class="hidden bg-green-500/20 border border-green-500/50 text-green-400 p-4 rounded-xl mb-6"></div>
+        <div id="alertError" class="hidden bg-red-500/20 border border-red-500/50 text-red-400 p-4 rounded-xl mb-6"></div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Colonne Gauche: Résumé & Avatar -->
+            <div class="bg-[rgba(30,41,59,0.7)] backdrop-blur-md border border-[rgba(255,255,255,0.08)] rounded-2xl shadow-xl p-6 lg:col-span-1 h-fit">
+                <div class="flex flex-col items-center justify-center text-center border-b border-[rgba(255,255,255,0.08)] pb-6 mb-6">
+                    <img src="<?= $basePath ?>/frontend/assets/avatars/default_avatar.png" id="profileAvatar" class="w-32 h-32 rounded-full border-4 border-[#ff4d4d]/50 shadow-[0_8px_24px_rgba(255,77,77,0.15)] object-cover mb-4" alt="Avatar">
+                    <h2 id="summaryUsername" class="font-extrabold text-2xl text-white">Username</h2>
+                    <p id="summaryRole"
+                        class="text-indigo-400 font-semibold text-xs uppercase tracking-wider mt-1 bg-indigo-500/10 px-3 py-1 rounded-full border border-indigo-500/20 inline-block">
+                        Role</p>
+                    <p id="summaryCreated" class="text-gray-400 text-sm mt-3">
+                        Member since ...</p>
+                </div>
+
+
+
+                <div class="flex justify-around text-center">
+                    <div class="flex flex-col items-center gap-1">
+                        <h3 id="statBuilds" class="text-2xl font-bold text-[#ff4d4d] m-0">0</h3>
+                        <p class="text-xs text-gray-400 uppercase tracking-wider m-0">Builds</p>
+                    </div>
+                    <div class="flex flex-col items-center gap-1">
+                        <h3 id="statAvgSynergy" class="text-2xl font-bold text-[#ff4d4d] m-0">—</h3>
+                        <p class="text-xs text-gray-400 uppercase tracking-wider m-0">Avg. Synergy</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Colonne Droite: Formulaires de Modification -->
+            <div class="flex flex-col gap-8 lg:col-span-2">
+                <!-- Informations Générales -->
+                <div class="bg-[rgba(30,41,59,0.7)] backdrop-blur-md border border-[rgba(255,255,255,0.08)] rounded-2xl shadow-xl p-6">
+                    <h3
+                        class="font-bold mb-6 text-xl border-b border-[rgba(255,255,255,0.08)] pb-3 text-white">
+                        Profile Details</h3>
+                    <form id="profileForm" class="flex flex-col gap-5">
+                        <div class="flex flex-col">
+                            <label for="username" class="text-sm font-semibold mb-2 uppercase tracking-[0.5px] text-[#aaa]">Username</label>
+                            <input type="text" id="username" required class="w-full bg-[rgba(15,23,42,0.6)] border border-[rgba(255,255,255,0.1)] rounded-xl py-3 px-4 text-white transition-colors duration-200 focus:outline-none focus:border-[#ff4d4d] focus:ring-1 focus:ring-[#ff4d4d]">
+                        </div>
+                        <div class="flex flex-col">
+                            <label for="email" class="text-sm font-semibold mb-2 uppercase tracking-[0.5px] text-[#aaa]">Email Address</label>
+                            <input type="email" id="email" required class="w-full bg-[rgba(15,23,42,0.6)] border border-[rgba(255,255,255,0.1)] rounded-xl py-3 px-4 text-white transition-colors duration-200 focus:outline-none focus:border-[#ff4d4d] focus:ring-1 focus:ring-[#ff4d4d]">
+                        </div>
+                        <div class="flex flex-col">
+                            <label for="bio" class="text-sm font-semibold mb-2 uppercase tracking-[0.5px] text-[#aaa]">Biography</label>
+                            <textarea id="bio" rows="4"
+                                class="w-full bg-[rgba(15,23,42,0.6)] border border-[rgba(255,255,255,0.1)] rounded-xl py-3 px-4 text-white resize-none transition-colors duration-200 focus:outline-none focus:border-[#ff4d4d] focus:ring-1 focus:ring-[#ff4d4d]"
+                                placeholder="Tell us about yourself, your favorite killers or the way you play..."></textarea>
+                        </div>
+                        <button type="submit" id="saveProfileBtn" class="w-full sm:w-auto self-end px-6 py-3 bg-[#ff4d4d] text-white font-bold rounded-xl hover:bg-red-600 transition-colors shadow-lg hover:shadow-red-500/25">Save Changes</button>
+                    </form>
+                </div>
+
+                <!-- Sécurité -->
+                <div class="bg-[rgba(30,41,59,0.7)] backdrop-blur-md border border-[rgba(255,255,255,0.08)] rounded-2xl shadow-xl p-6">
+                    <h3
+                        class="font-bold mb-6 text-xl border-b border-[rgba(255,255,255,0.08)] pb-3 text-white">
+                        Security</h3>
+                    <form id="securityForm" class="flex flex-col gap-5">
+                        <div class="flex flex-col">
+                            <label for="newPassword" class="text-sm font-semibold mb-2 uppercase tracking-[0.5px] text-[#aaa]">New Password</label>
+                            <input type="password" id="newPassword" placeholder="Minimum 6 characters" class="w-full bg-[rgba(15,23,42,0.6)] border border-[rgba(255,255,255,0.1)] rounded-xl py-3 px-4 text-white transition-colors duration-200 focus:outline-none focus:border-[#ff4d4d] focus:ring-1 focus:ring-[#ff4d4d]">
+                        </div>
+                        <div class="flex flex-col">
+                            <label for="confirmPassword" class="text-sm font-semibold mb-2 uppercase tracking-[0.5px] text-[#aaa]">Confirm Password</label>
+                            <input type="password" id="confirmPassword" placeholder="••••••••" class="w-full bg-[rgba(15,23,42,0.6)] border border-[rgba(255,255,255,0.1)] rounded-xl py-3 px-4 text-white transition-colors duration-200 focus:outline-none focus:border-[#ff4d4d] focus:ring-1 focus:ring-[#ff4d4d]">
+                        </div>
+                        <button type="submit" id="saveSecurityBtn" class="w-full sm:w-auto self-end px-6 py-3 bg-gradient-to-br from-slate-600 to-slate-500 text-white font-bold rounded-xl hover:from-slate-500 hover:to-slate-400 transition-all shadow-lg">Update Password</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="<?= $basePath ?>/frontend/js/profile.js"></script>
+</body>
+
+</html>

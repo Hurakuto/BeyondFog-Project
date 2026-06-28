@@ -1,0 +1,278 @@
+<?php
+require_once dirname(dirname(dirname(__FILE__))) . '/backend/bootstrap.php';
+$basePath = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'])), '/');
+?>
+<!DOCTYPE html>
+<html lang="fr" class="bg-[#0a0f1c] text-white">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Random Build Generator | Beyond Fog</title>
+    <meta name="description" content="Generate a random Dead by Daylight build: perks, character, items, addons and offering for Survivor or Killer.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <?php require_once dirname(__FILE__) . '/../partials/tailwind.phtml'; ?>
+</head>
+<body class="min-h-screen relative overflow-x-hidden">
+    <!-- Fog background using tailwind utilities -->
+    <div class="fixed inset-0 pointer-events-none z-[-1] overflow-hidden bg-[#0a0f1c]">
+        <div class="absolute inset-0 bg-cover bg-center opacity-30" style="background-image: url('<?= $basePath ?>/frontend/assets/fog_bg.jpg'); mix-blend-mode: overlay;"></div>
+        <div class="absolute -top-[20%] -left-[10%] w-[50%] h-[50%] rounded-full bg-blue-900/20 blur-[120px]"></div>
+        <div class="absolute top-[40%] -right-[10%] w-[40%] h-[40%] rounded-full bg-red-900/10 blur-[120px]"></div>
+    </div>
+
+    <?php require_once ROOT_PATH . '/frontend/partials/navbar.phtml'; ?>
+
+    <main class="w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 sm:pt-28 pb-12 relative z-10 overflow-hidden">
+        <!-- Hero -->
+        <div class="text-center pb-8">
+            <h1 class="text-4xl sm:text-5xl font-extrabold mb-3 bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
+                <i class="fas fa-dice mr-2 text-primary"></i>Build Generator
+            </h1>
+            <p class="text-slate-400 text-lg">Choose your role and let fate decide your build!</p>
+        </div>
+
+        <!-- Role Selector -->
+        <div class="flex flex-row justify-center gap-3 sm:gap-6 w-full max-w-2xl mx-auto px-0 sm:px-2 mb-10">
+            <button class="transform-gpu relative px-2 sm:px-8 py-6 rounded-2xl border-2 border-transparent bg-slate-800/60 backdrop-blur-md text-slate-300 text-lg font-semibold cursor-pointer transition-all duration-300 flex-1 flex flex-col items-center gap-2 hover:-translate-y-1 group" id="btnSurvivor" onclick="selectRole('survivor')">
+                <i class="fas fa-running text-3xl group-hover:text-survivor transition-colors"></i>
+                <span class="group-hover:text-survivor transition-colors">Survivor</span>
+            </button>
+            <button class="transform-gpu relative px-2 sm:px-8 py-6 rounded-2xl border-2 border-transparent bg-slate-800/60 backdrop-blur-md text-slate-300 text-lg font-semibold cursor-pointer transition-all duration-300 flex-1 flex flex-col items-center gap-2 hover:-translate-y-1 group" id="btnKiller" onclick="selectRole('killer')">
+                <i class="fas fa-skull text-3xl group-hover:text-killer transition-colors"></i>
+                <span class="group-hover:text-killer transition-colors">Killer</span>
+            </button>
+        </div>
+
+        <!-- Generate Button -->
+        <div class="flex justify-center mt-6">
+            <button id="generateBtn" onclick="generateBuild()" class="relative overflow-hidden w-full max-w-sm px-6 py-4 bg-gradient-to-br from-primary to-accent rounded-xl text-white font-bold text-lg uppercase tracking-wider transition-all duration-300 hover:from-red-600 hover:to-orange-500 hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(255,77,77,0.4)] disabled:opacity-60 disabled:cursor-not-allowed disabled:transform-none disabled:shadow-none" disabled>
+                <span class="relative z-10 flex items-center justify-center gap-2">
+                    <i class="fas fa-random"></i> Generate Build
+                </span>
+            </button>
+        </div>
+
+        <!-- Result Area -->
+        <div id="resultArea" class="w-full"></div>
+    </main>
+
+    <script>
+        const basePath = <?= json_encode($basePath) ?>;
+        let selectedRole = null;
+
+        function selectRole(role) {
+            selectedRole = role;
+            const btnS = document.getElementById('btnSurvivor');
+            const btnK = document.getElementById('btnKiller');
+            
+            if (role === 'survivor') {
+                btnS.classList.add('border-emerald-500', 'bg-emerald-500/10', 'text-emerald-500', 'shadow-[0_0_24px_rgba(16,185,129,0.3)]');
+                btnS.querySelector('i').classList.add('text-emerald-500');
+                btnK.classList.remove('border-red-500', 'bg-red-500/10', 'text-red-500', 'shadow-[0_0_24px_rgba(239,68,68,0.3)]');
+                btnK.querySelector('i').classList.remove('text-red-500');
+            } else {
+                btnK.classList.add('border-red-500', 'bg-red-500/10', 'text-red-500', 'shadow-[0_0_24px_rgba(239,68,68,0.3)]');
+                btnK.querySelector('i').classList.add('text-red-500');
+                btnS.classList.remove('border-emerald-500', 'bg-emerald-500/10', 'text-emerald-500', 'shadow-[0_0_24px_rgba(16,185,129,0.3)]');
+                btnS.querySelector('i').classList.remove('text-emerald-500');
+            }
+            document.getElementById('generateBtn').disabled = false;
+        }
+
+        async function generateBuild() {
+            if (!selectedRole) return;
+
+            const btn = document.getElementById('generateBtn');
+            btn.disabled = true;
+            btn.querySelector('span').innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Generating…';
+
+            const resultArea = document.getElementById('resultArea');
+            resultArea.innerHTML = '<div class="text-center p-8 text-[#ff4d4d]"><i class="fas fa-spinner fa-spin fa-3x"></i></div>';
+
+            try {
+                const response = await fetch(basePath + `/api/build/random?role=${selectedRole}`);
+                const data = await response.json();
+
+                if (!response.ok) {
+                    resultArea.innerHTML = `<div class="text-center p-12 text-slate-400"><i class="fas fa-exclamation-triangle text-5xl mb-4"></i><p class="text-lg">${data.error || 'Error during generation'}</p></div>`;
+                    return;
+                }
+
+                renderResult(data);
+            } catch (err) {
+                resultArea.innerHTML = `<div class="text-center p-12 text-slate-400"><i class="fas fa-exclamation-triangle text-5xl mb-4"></i><p class="text-lg">Network error: ${err.message}</p></div>`;
+            } finally {
+                btn.disabled = false;
+                btn.querySelector('span').innerHTML = '<i class="fas fa-random mr-2"></i>Regenerate';
+            }
+        }
+
+        function createCard(entity, extraClasses = '') {
+            if (!entity) return '';
+            const iconPath = entity.icon ? basePath + entity.icon : '';
+            return `<div class="relative flex flex-col items-center justify-center bg-slate-800/50 border border-white/10 rounded-xl p-2 transition-all duration-200 hover:-translate-y-1 hover:border-[#ff4d4d] ${extraClasses}">
+                <div class="w-full h-full flex items-center justify-center pb-4">
+                    ${iconPath ? `<img src="${iconPath}" alt="${entity.name}" class="max-w-[80%] max-h-[80%] object-contain drop-shadow-[0_0_8px_rgba(0,0,0,0.5)]">` : ''}
+                </div>
+                <h6 class="absolute bottom-1 left-0 right-0 text-white font-bold text-[10px] md:text-xs text-center truncate px-1 m-0 leading-tight">${entity.name}</h6>
+            </div>`;
+        }
+
+        function renderResult(data) {
+            const { role, character, perks, item, addons } = data;
+            let { offering } = data;
+
+            const roleLabel = role === 'survivor' ? 'Survivor' : 'Killer';
+            const roleIcon = role === 'survivor' ? 'fa-running' : 'fa-skull';
+
+            // Character section
+            let charHtml = '';
+            if (character) {
+                const charIcon = character.icon 
+                    ? `<img src="${basePath}${character.icon}" alt="${character.name}" class="w-16 h-16 rounded-xl border border-[#ff4d4d] object-cover">`
+                    : `<div class="w-16 h-16 rounded-xl border border-[#ff4d4d] bg-slate-800/80 flex items-center justify-center"><i class="fas fa-user text-2xl text-white"></i></div>`;
+                
+                charHtml = `
+                    <div class="bg-slate-800/70 backdrop-blur-md border border-white/10 rounded-2xl shadow-xl overflow-hidden mb-6 animate-fade-in-up" style="animation-delay: 0s">
+                        <div class="p-6 flex flex-col md:flex-row items-center gap-5">
+                            ${charIcon}
+                            <div class="text-center md:text-left">
+                                <h2 class="text-3xl font-extrabold text-white mb-1" style="background: linear-gradient(135deg, #ff4d4d, #ffffff); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">${character.name}</h2>
+                                <span class="text-[#ff4d4d] text-sm uppercase tracking-wider font-bold">
+                                    <i class="fas ${roleIcon} mr-1"></i> ${roleLabel}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Perks
+            let perksHtml = '';
+            if (perks && perks.length > 0) {
+                perksHtml = `
+                    <div class="bg-slate-800/70 backdrop-blur-md border border-white/10 rounded-2xl shadow-xl overflow-hidden mb-6 animate-fade-in-up" style="animation-delay: 0.1s">
+                        <div class="bg-slate-900/40 border-b border-white/10 px-6 py-4">
+                            <h5 class="text-lg font-bold text-[#ff4d4d] uppercase tracking-wider m-0">Perks</h5>
+                        </div>
+                        <div class="p-6">
+                            <div class="grid grid-cols-2 md:grid-cols-4 gap-5">
+                                ${perks.map(p => createCard(p, 'w-full aspect-square')).join('')}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Equipment
+            let equipHtml = '';
+            if (role === 'survivor') {
+                const itemHtml = item ? createCard(item, 'w-32 h-32 md:w-36 md:h-36') : '';
+                const addonsContent = addons && addons.length > 0 
+                    ? addons.map(a => createCard(a, 'w-24 h-24 md:w-28 md:h-28')).join('')
+                    : '<p class="text-slate-400 w-full text-center">No addons available</p>';
+                
+                if (item || addonsContent) {
+                    equipHtml = `
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6 animate-fade-in-up" style="animation-delay: 0.2s">
+                            <div class="bg-slate-800/70 backdrop-blur-md border border-white/10 rounded-2xl shadow-xl overflow-hidden">
+                                <div class="bg-slate-900/40 border-b border-white/10 px-6 py-4">
+                                    <h5 class="text-lg font-bold text-[#ff4d4d] uppercase tracking-wider m-0">Item</h5>
+                                </div>
+                                <div class="p-6 flex justify-center items-center min-h-[160px]">
+                                    ${itemHtml}
+                                </div>
+                            </div>
+                            <div class="bg-slate-800/70 backdrop-blur-md border border-white/10 rounded-2xl shadow-xl overflow-hidden">
+                                <div class="bg-slate-900/40 border-b border-white/10 px-6 py-4">
+                                    <h5 class="text-lg font-bold text-[#ff4d4d] uppercase tracking-wider m-0">Addons</h5>
+                                </div>
+                                <div class="p-6 flex justify-center items-center gap-4 flex-wrap min-h-[160px]">
+                                    ${addonsContent}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+            } else {
+                // Killer addons and offering side by side
+                const addonsContent = (addons && addons.length > 0)
+                    ? addons.map(a => createCard(a, 'w-24 h-24 md:w-28 md:h-28')).join('')
+                    : '<p class="text-slate-400 w-full text-center">No addons available</p>';
+
+                let killerOfferingHtml = '';
+                if (offering) {
+                    killerOfferingHtml = `
+                        <div class="bg-slate-800/70 backdrop-blur-md border border-white/10 rounded-2xl shadow-xl overflow-hidden">
+                            <div class="bg-slate-900/40 border-b border-white/10 px-6 py-4">
+                                <h5 class="text-lg font-bold text-[#ff4d4d] uppercase tracking-wider m-0">Offering</h5>
+                            </div>
+                            <div class="p-6 flex justify-center items-center min-h-[160px]">
+                                ${createCard(offering, 'w-32 h-32 md:w-36 md:h-36')}
+                            </div>
+                        </div>
+                    `;
+                    // Consume the offering so it doesn't render again below
+                    offering = null;
+                } else {
+                    killerOfferingHtml = `
+                        <div class="bg-slate-800/70 backdrop-blur-md border border-white/10 rounded-2xl shadow-xl overflow-hidden">
+                            <div class="bg-slate-900/40 border-b border-white/10 px-6 py-4">
+                                <h5 class="text-lg font-bold text-[#ff4d4d] uppercase tracking-wider m-0">Offering</h5>
+                            </div>
+                            <div class="p-6 flex justify-center items-center min-h-[160px]">
+                                <p class="text-slate-400">No offering</p>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                equipHtml = `
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6 animate-fade-in-up" style="animation-delay: 0.2s">
+                        <div class="bg-slate-800/70 backdrop-blur-md border border-white/10 rounded-2xl shadow-xl overflow-hidden">
+                            <div class="bg-slate-900/40 border-b border-white/10 px-6 py-4">
+                                <h5 class="text-lg font-bold text-[#ff4d4d] uppercase tracking-wider m-0">Addons</h5>
+                            </div>
+                            <div class="p-6 flex justify-center items-center gap-4 flex-wrap min-h-[160px]">
+                                ${addonsContent}
+                            </div>
+                        </div>
+                        ${killerOfferingHtml}
+                    </div>
+                `;
+            }
+
+            // Offering (Survivor)
+            let offeringHtml = '';
+            if (offering) {
+                offeringHtml = `
+                    <div class="bg-slate-800/70 backdrop-blur-md border border-white/10 rounded-2xl shadow-xl overflow-hidden mb-6 animate-fade-in-up" style="animation-delay: 0.3s">
+                        <div class="bg-slate-900/40 border-b border-white/10 px-6 py-4">
+                            <h5 class="text-lg font-bold text-[#ff4d4d] uppercase tracking-wider m-0">Offering</h5>
+                        </div>
+                        <div class="p-6 flex justify-center items-center">
+                            ${createCard(offering, 'w-32 h-32 md:w-36 md:h-36')}
+                        </div>
+                    </div>
+                `;
+            }
+
+            document.getElementById('resultArea').innerHTML = `
+                <div class="w-full">
+                    ${charHtml}
+                    ${perksHtml}
+                    ${equipHtml}
+                    ${offeringHtml}
+                </div>
+            `;
+        }
+
+        // Initial
+        window.selectRole = selectRole;
+        window.generateBuild = generateBuild;
+    </script>
+</body>
+</html>
